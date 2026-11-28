@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F4F7F5" />
+  <meta name="description" content="CarbonMind calculates a room’s carbon footprint from a single photo: spot and count equipment, verify uncertain items, compare annual electricity against one-time manufacturing emissions, and build a ranked action plan." />
+  <title>CarbonMind — Calculate Your Room’s Carbon Footprint</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ===================== STICKY NAVBAR ===================== -->
+  <header class="navbar">
+    <div class="nav-inner container">
+      <a href="#main-content" class="brand" aria-label="CarbonMind home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" translate="no">CarbonMind</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a class="nav-link" href="#method"><span class="nav-num">01</span>Method</a>
+        <a class="nav-link" href="#workspace" data-stage="0"><span class="nav-num">02</span>Spot &amp; Count</a>
+        <a class="nav-link" href="#workspace" data-stage="1"><span class="nav-num">03</span>Human Check</a>
+        <a class="nav-link" href="#workspace" data-stage="2"><span class="nav-num">04</span>Calculate</a>
+        <a class="nav-link" href="#workspace" data-stage="3"><span class="nav-num">05</span>Take Action</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="themeToggle" title="Toggle light or dark theme" aria-label="Toggle light or dark theme" aria-pressed="false">
+          <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+
+        <input type="file" name="roomPhoto" accept="image/*" hidden tabindex="-1" aria-hidden="true" id="roomPhotoInput" />
+        <input type="file" name="cameraPhoto" accept="image/*" capture="environment" hidden tabindex="-1" aria-hidden="true" id="cameraFileInput" />
+
+        <div class="cta-menu-wrap" id="navCtaWrap">
+          <button type="button" class="btn btn-primary" id="navCtaTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="navCtaMenu" aria-label="Calculate Your Carbon Footprint">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <span class="btn-label">Calculate Your Carbon Footprint</span>
+            <svg class="cta-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="cta-menu" id="navCtaMenu" role="menu" aria-label="Choose photo source">
+            <button type="button" class="cta-menu-item" role="menuitem" id="navMenuCapture">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              Capture photo
+            </button>
+            <button type="button" class="cta-menu-item" role="menuitem" id="navMenuUpload">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              Upload photo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ===================== HERO ===================== -->
+    <section class="hero container intro-bar" aria-labelledby="heroTitle">
+      <div class="grid-12">
+        <div class="hero-copy col-7">
+          <p class="section-kicker">Room-level carbon audit · Egypt electricity grid</p>
+          <h1 id="heroTitle">Calculate your room’s carbon footprint from a single photo.</h1>
+          <p class="lead">Upload or capture any room photo to count equipment, compare electricity vs. manufacturing carbon, and build a savings plan.</p>
+
+          <div class="hero-ctas">
+            <button type="button" class="btn btn-primary btn-lg" data-upload-btn>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              Calculate Your Carbon Footprint
+            </button>
+            <button type="button" class="btn btn-lg" data-capture-btn>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              Capture photo
+            </button>
+          </div>
+
+          <p class="tagline-quote" id="taglineBadge">Every room leaves a mark. Measure yours.</p>
+
+          <dl class="hero-stats" aria-label="Active room headline metrics">
+            <div class="hero-stat">
+              <dt>Electricity per year</dt>
+              <dd><span class="stat-num" id="heroStatUse">0</span><span class="stat-unit">kgCO₂e</span></dd>
+            </div>
+            <div class="hero-stat">
+              <dt>Manufacturing, once</dt>
+              <dd><span class="stat-num" id="heroStatBuild">0</span><span class="stat-unit">kgCO₂e</span></dd>
+            </div>
+            <div class="hero-stat">
+              <dt>Saved per year with plan</dt>
+              <dd><span class="stat-num" id="heroStatSave">0</span><span class="stat-unit">kgCO₂e</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="hero-media col-5">
+          <div class="hero-photo">
+            <img src="./assets/hero-cover.jpg"
+                 width="767" height="1024" fetchpriority="high" data-fallback="hero"
+                 alt="Engineering laboratory workstations with desktop monitors, test racks, and rolling lab chairs." />
+            <div class="hero-overlay" id="heroOverlay" role="group" aria-label="Sample detections drawn over the lab photo"></div>
+            <p class="hero-photo-tag"><b>Single-photo audit</b>Electricity &amp; manufacturing kept separate</p>
+          </div>
+          <div class="hero-float" aria-hidden="true">
+            <p class="k">Egypt grid factor</p>
+            <p class="v">0.45<small>kgCO₂e&nbsp;/&nbsp;kWh</small></p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 01: HOW IT WORKS (4 USER-FACING STAGES) ===================== -->
+    <section class="section container" id="method" aria-labelledby="methodTitle">
+      <header class="section-head grid-12 reveal">
+        <div class="col-12">
+          <p class="section-kicker"><span class="kicker-num">01</span> How it works</p>
+          <h2 id="methodTitle">Four clear steps from a single room photo to an annual carbon plan.</h2>
+        </div>
+      </header>
+
+      <div class="grid-12 method-body">
+        <figure class="col-6 method-figure reveal">
+          <div class="method-photo">
+            <img src="./assets/demo-photos/Lab_Room_01.jpg"
+                 width="1376" height="768" loading="lazy" data-fallback="lab"
+                 alt="University computer laboratory with rows of desktop monitors, keyboards, and chairs under an emerald duotone overlay." />
+            <svg class="annot-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="20" y1="33" x2="45" y2="57" />
+              <line x1="73" y1="38" x2="71" y2="52" />
+            </svg>
+            <span class="annot-dot" style="left:45%; top:57%" aria-hidden="true"></span>
+            <span class="annot-dot" style="left:71%; top:52%" aria-hidden="true"></span>
+            <span class="annot-chip" style="left:6%; top:27%">18&nbsp;monitors</span>
+            <span class="annot-chip is-dark hide-sm" style="left:34%; top:27%"><span class="k mono">8&nbsp;h × 250&nbsp;days</span></span>
+            <span class="annot-chip" style="left:63%; top:32%">35&nbsp;W each</span>
+          </div>
+        </figure>
+
+        <ol class="col-6 timeline" aria-label="Four user-facing CarbonMind stages">
+          <li class="tl-step is-active reveal">
+            <span class="tl-num" aria-hidden="true">01</span>
+            <div class="tl-body">
+              <h3>Spot &amp; count items</h3>
+              <p>Locate equipment and group identical items automatically from one photo.</p>
+              <div class="tl-flow">
+                <span class="tok">Room photo</span>
+                <span class="arr" aria-hidden="true">→</span>
+                <span class="tok is-key">Grouped counts &amp; wattage</span>
+              </div>
+            </div>
+          </li>
+          <li class="tl-step reveal">
+            <span class="tl-num" aria-hidden="true">02</span>
+            <div class="tl-body">
+              <h3>Human check</h3>
+              <p>Confirm or remove uncertain items below 0.70 and adjust counts or hours.</p>
+              <div class="tl-flow">
+                <span class="tok is-warn">Low score (&lt;&nbsp;0.70)</span>
+                <span class="arr" aria-hidden="true">→</span>
+                <span class="tok">Confirm, edit, or exclude</span>
+              </div>
+            </div>
+          </li>
+          <li class="tl-step reveal">
+            <span class="tl-num" aria-hidden="true">03</span>
+            <div class="tl-body">
+              <h3>Calculate</h3>
+              <p>Compare annual electricity and one-time manufacturing carbon on separate ledgers.</p>
+              <div class="tl-flow">
+                <span class="tok mono">Use · kgCO₂e/yr</span>
+                <span class="tok mono">Build · once</span>
+                <span class="arr" aria-hidden="true">→</span>
+                <span class="tok is-key">Footprint breakdown</span>
+              </div>
+            </div>
+          </li>
+          <li class="tl-step reveal">
+            <span class="tl-num" aria-hidden="true">04</span>
+            <div class="tl-body">
+              <h3>Take action</h3>
+              <p>Chat with the AI Assistant and toggle ranked actions to build your Final Action Plan.</p>
+              <div class="tl-flow">
+                <span class="tok">AI Assistant</span>
+                <span class="tok">Ranked actions</span>
+                <span class="arr" aria-hidden="true">→</span>
+                <span class="tok is-key">Final Action Plan</span>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================== SECTION 02: INTERACTIVE AUDIT WORKSPACE ===================== -->
+    <section class="section container" id="workspace" aria-labelledby="workspaceTitle">
+      <header class="section-head grid-12 reveal">
+        <div class="col-12">
+          <p class="section-kicker"><span class="kicker-num">02</span> Interactive audit workspace</p>
+          <h2 id="workspaceTitle">Upload a room photo, capture one live, or inspect the sample lab.</h2>
+        </div>
+      </header>
+
+      <nav class="stepper" id="stepperNav" aria-label="Assessment stages">
+        <button type="button" class="step-btn active" data-action="go-stage" data-stage="0">
+          <span class="step-num">01</span>
+          <span class="step-label">Spot &amp; Count</span>
+        </button>
+        <button type="button" class="step-btn" data-action="go-stage" data-stage="1">
+          <span class="step-num">02</span>
+          <span class="step-label">Human Check</span>
+          <span class="step-flag-dot" id="humanCheckDot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="step-btn" data-action="go-stage" data-stage="2">
+          <span class="step-num">03</span>
+          <span class="step-label">Calculate</span>
+        </button>
+        <button type="button" class="step-btn" data-action="go-stage" data-stage="3">
+          <span class="step-num">04</span>
+          <span class="step-label">Take Action</span>
+        </button>
+      </nav>
+
+      <section class="stage-panel" id="stagePanel" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-brand footer-row">
+        <div class="footer-logo-group">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+          </span>
+          <span class="brand-name" translate="no">CarbonMind</span>
+        </div>
+        <p class="footer-tagline">Every room leaves a mark. Measure yours.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== CAMERA CAPTURE MODAL ===================== -->
+  <div class="cam-modal" id="cameraModal" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="cam-dialog">
+      <div class="cam-head">
+        <h2 id="cameraModalTitle">Capture room photo</h2>
+        <button type="button" class="icon-btn" id="closeCameraBtn" aria-label="Close camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="cam-stage">
+        <video id="cameraVideo" autoplay playsinline muted hidden></video>
+        <p class="cam-status" id="cameraStatus">Starting camera…</p>
+      </div>
+      <div class="cam-actions">
+        <button type="button" class="btn" id="cameraFallbackBtn">Choose from device</button>
+        <div class="btn-row">
+          <button type="button" class="btn" id="cancelCameraBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="snapPhotoBtn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Take photo &amp; scan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

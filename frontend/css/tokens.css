@@ -1,0 +1,160 @@
+/* =====================================================================
+   UNIFIED DESIGN TOKENS (Botanical Emerald + High-Contrast Semantic Roles)
+   All foreground/background pairs verified >= 5.5:1 (WCAG AA/AAA)
+   ===================================================================== */
+:root {
+  /* Surfaces & Ink */
+  --bg: #F4F7F5;
+  --bg-alt: #E9EFEA;
+  --surf: #FFFFFF;
+  --surf-2: #EFF4F1;
+  --inverse: #0D1B15;
+  --inverse-2: #142820;
+  --ink: #102018;
+  --ink-2: #1B3328;
+  --mute: #2B4237;
+  --faint: #385245;
+  --on-inverse: #EBF3EE;
+  --on-inverse-mute: #A9C2B6;
+  --line: #D2DDD7;
+  --line-strong: #B6C7BE;
+  --line-inverse: rgba(235, 243, 238, 0.16);
+
+  /* Primary & Emerald Accents */
+  --primary: #0B6B4F;
+  --primary-hover: #08543E;
+  --on-primary: #FFFFFF;
+  --focus: #0B6B4F;
+  --accent-num: #0B6B4F;
+  --emerald-bright: #34D399;
+  --emerald-soft: #DCFCE7;
+
+  /* Semantic Roles: Verified (Emerald) · Check (Amber) · Use (Terracotta) · Build (Slate Indigo) */
+  --ok: #14532D;
+  --ok-soft: #DCFCE7;
+  --ok-border: #86EFAC;
+
+  --warn: #8A4205;
+  --warn-soft: #FEF3C7;
+  --warn-border: #F59E0B;
+  --warn-stroke: #F59E0B;
+
+  --use: #9A3412;
+  --use-bar: #EA580C;
+  --use-soft: #FFF1E6;
+  --use-border: #FDBA74;
+
+  --build: #1E40AF;
+  --build-bar: #2563EB;
+  --build-soft: #E8EEFF;
+  --build-border: #93C5FD;
+
+  --err: #991B1B;
+  --err-soft: #FEF2F2;
+  --err-border: #FCA5A5;
+
+  --fp-empty: #DCE6E0;
+  --fp-line: #0B6B4F;
+
+  /* Typography: Plus Jakarta Sans + JetBrains Mono */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-xs: 0.875rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.03125rem;
+  --fs-md: 1.1875rem;
+  --fs-2xl: clamp(1.85rem, 3vw, 2.65rem);
+  --fs-hero: clamp(2.15rem, 4.1vw, 3.35rem);
+  --fs-num: clamp(2.15rem, 3.6vw, 3.1rem);
+
+  /* 8px Spacing Scale */
+  --s-05: 4px;
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 40px;
+  --s-6: 48px;
+  --s-8: 64px;
+  --s-10: 80px;
+
+  /* Radii, Borders & Elevation */
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+  --hair: 1px solid var(--line);
+  --hair-strong: 1px solid var(--line-strong);
+  --shadow: 0 2px 12px rgba(16, 32, 24, 0.06), 0 1px 2px rgba(16, 32, 24, 0.04);
+  --shadow-float: 0 4px 18px rgba(13, 27, 21, 0.16), 0 1px 3px rgba(13, 27, 21, 0.08);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 160ms;
+  --dur-2: 220ms;
+  --dur-3: 550ms;
+
+  --container: 1320px;
+  --gutter: 32px;
+  --nav-h: 72px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0B1410;
+  --bg-alt: #101E18;
+  --surf: #11201A;
+  --surf-2: #162921;
+  --inverse: #07100C;
+  --inverse-2: #11241C;
+  --ink: #EBF3EE;
+  --ink-2: #D5E5DC;
+  --mute: #B5CBBF;
+  --faint: #A3BCB0;
+  --on-inverse: #EBF3EE;
+  --on-inverse-mute: #A9C2B6;
+  --line: #21372D;
+  --line-strong: #315042;
+  --line-inverse: rgba(235, 243, 238, 0.14);
+
+  --primary: #22C58B;
+  --primary-hover: #34D399;
+  --on-primary: #06150F;
+  --focus: #34D399;
+  --accent-num: #34D399;
+  --emerald-bright: #34D399;
+  --emerald-soft: #0E2C1E;
+
+  --ok: #4ADE80;
+  --ok-soft: #0E2C1E;
+  --ok-border: #1E6B45;
+
+  --warn: #FBBF24;
+  --warn-soft: #2F2108;
+  --warn-border: #B45309;
+  --warn-stroke: #FBBF24;
+
+  --use: #FB923C;
+  --use-bar: #F97316;
+  --use-soft: #2E180B;
+  --use-border: #9A3412;
+
+  --build: #93B4FD;
+  --build-bar: #60A5FA;
+  --build-soft: #141E3A;
+  --build-border: #2563EB;
+
+  --err: #FCA5A5;
+  --err-soft: #2B1114;
+  --err-border: #991B1B;
+
+  --fp-empty: #1A2F25;
+  --fp-line: #34D399;
+  --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
