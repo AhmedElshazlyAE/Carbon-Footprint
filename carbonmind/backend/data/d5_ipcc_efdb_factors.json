@@ -1,0 +1,167 @@
+{
+  "source": "D5 IPCC EFDB (Archived Non-IT, HVAC, Lighting & Furniture Emission Factors)",
+  "version": "2026.1",
+  "classes": {
+    "ac": {
+      "plural": "AC units",
+      "singular": "AC",
+      "category": "Climate control",
+      "watts": 1500,
+      "hours_per_day": 6,
+      "embodied_per_unit_kg": 620,
+      "color": "#0E7490"
+    },
+    "chair": {
+      "plural": "Chairs",
+      "singular": "Chair",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 45,
+      "color": "#C2410C"
+    },
+    "desk": {
+      "plural": "Desks",
+      "singular": "Desk",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 65,
+      "color": "#92400E"
+    },
+    "table": {
+      "plural": "Tables",
+      "singular": "Table",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 75
+    },
+    "fan": {
+      "plural": "Fans",
+      "singular": "Fan",
+      "category": "Climate control",
+      "watts": 65,
+      "hours_per_day": 6,
+      "embodied_per_unit_kg": 38
+    },
+    "heater": {
+      "plural": "Space Heaters",
+      "singular": "Heater",
+      "category": "Climate control",
+      "watts": 1500,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 55
+    },
+    "lamp": {
+      "plural": "Lamps",
+      "singular": "Lamp",
+      "category": "Lighting",
+      "watts": 15,
+      "hours_per_day": 6,
+      "embodied_per_unit_kg": 12
+    },
+    "ceiling_light": {
+      "plural": "Ceiling Lights",
+      "singular": "Ceiling Light",
+      "category": "Lighting",
+      "watts": 36,
+      "hours_per_day": 8,
+      "embodied_per_unit_kg": 22
+    },
+    "refrigerator": {
+      "plural": "Refrigerators",
+      "singular": "Refrigerator",
+      "category": "Appliances",
+      "watts": 150,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 480
+    },
+    "water_cooler": {
+      "plural": "Water Coolers",
+      "singular": "Water Cooler",
+      "category": "Appliances",
+      "watts": 100,
+      "hours_per_day": 10,
+      "embodied_per_unit_kg": 115
+    },
+    "microwave": {
+      "plural": "Microwaves",
+      "singular": "Microwave",
+      "category": "Appliances",
+      "watts": 1000,
+      "hours_per_day": 0.5,
+      "embodied_per_unit_kg": 110
+    },
+    "coffee_maker": {
+      "plural": "Coffee Makers",
+      "singular": "Coffee Maker",
+      "category": "Appliances",
+      "watts": 900,
+      "hours_per_day": 1,
+      "embodied_per_unit_kg": 42
+    },
+    "whiteboard": {
+      "plural": "Whiteboards",
+      "singular": "Whiteboard",
+      "category": "Presentation",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 35
+    },
+    "cabinet": {
+      "plural": "Cabinets",
+      "singular": "Cabinet",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 90
+    },
+    "bookshelf": {
+      "plural": "Bookshelves",
+      "singular": "Bookshelf",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 60
+    },
+    "sofa": {
+      "plural": "Sofas",
+      "singular": "Sofa",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 180
+    },
+    "bench": {
+      "plural": "Benches",
+      "singular": "Bench",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 55
+    },
+    "trash_bin": {
+      "plural": "Trash Bins",
+      "singular": "Trash Bin",
+      "category": "Furniture",
+      "watts": 0,
+      "hours_per_day": 0,
+      "embodied_per_unit_kg": 8
+    },
+    "power_strip": {
+      "plural": "Power Strips",
+      "singular": "Power Strip",
+      "category": "Power",
+      "watts": 1,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 6
+    }
+  },
+  "fallback_defaults": {
+    "category": "Detected Equipment",
+    "watts": 0,
+    "hours_per_day": 0,
+    "embodied_per_unit_kg": 25
+  }
+}

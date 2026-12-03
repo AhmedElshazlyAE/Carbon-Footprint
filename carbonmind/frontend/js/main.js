@@ -32,12 +32,15 @@ import { renderStageAction, scrollAiMessages } from "./components/stageAction.js
 import { applyBoxVisibility, renderStageDetect, setHover, triggerBeam } from "./components/stageDetect.js";
 import { renderStageCalculate } from "./components/stageCalculate.js";
 import { renderStageVerify } from "./components/stageVerify.js";
+import { initModelLoader, isBackendModelReady, reopenModelLoader } from "./components/modelLoader.js";
 
 let uploadSeq = 0;
 let verifySeq = 0;
 let planSeq = 0;
 let aiSeq = 0;
 let cameraStream = null;
+let queuedUploadFile = null;
+let sampleLoadedFromBackend = false;
 
 function handleImgFallback(img) {
   if (!img || img.dataset.fellBack) return;
@@ -162,6 +165,12 @@ async function syncActionPlan() {
 async function processUploadedFile(file) {
   if (!file) return;
   if (file.type && !file.type.startsWith("image/")) return;
+
+  if (!USE_MOCK_API && !isBackendModelReady()) {
+    queuedUploadFile = file;
+    reopenModelLoader();
+    return;
+  }
 
   const seq = ++uploadSeq;
   aiSeq++;
@@ -596,12 +605,34 @@ async function bootstrap() {
   initScrollMotion();
   initHeroOverlay(jumpToHumanCheck);
 
+  initModelLoader(async () => {
+    if (queuedUploadFile) {
+      const pending = queuedUploadFile;
+      queuedUploadFile = null;
+      await processUploadedFile(pending);
+      return;
+    }
+    if (!sampleLoadedFromBackend && !state.customPhotoUrl) {
+      try {
+        const liveSample = await fetchInitialAudit();
+        sampleLoadedFromBackend = true;
+        applyAuditSession(liveSample);
+        state.apiError = null;
+        render();
+      } catch (_) {}
+    }
+  });
+
   try {
     const initialSession = await fetchInitialAudit();
+    sampleLoadedFromBackend = true;
     applyAuditSession(initialSession);
   } catch (err) {
     applyAuditSession(getInitialSampleAudit());
-    state.apiError = err.message || "Could not load initial sample audit from backend; showing built-in sample.";
+    // Avoid flashing a scary red error while the Vision Engine loading canvas is booting up
+    if (USE_MOCK_API) {
+      state.apiError = err.message || "Could not load initial sample audit.";
+    }
   }
 
   render();

@@ -58,6 +58,40 @@ async function requestJson(path, options = {}) {
 }
 
 /**
+ * Polls backend readiness (CV Fusion SavedModel + Gemini 3 Flash + Catalog).
+ */
+export async function fetchHealth() {
+  if (USE_MOCK_API) {
+    return {
+      status: "ok",
+      detector_backend: "mock",
+      detector_ready: true,
+      detector_loading: false,
+      detector_details: { ready: true, loading: false, num_model_classes: 99 },
+      llm_provider: "mock",
+      llm_model: "mock",
+      llm_live: false,
+      storage_backend: "memory",
+      known_classes_count: 8
+    };
+  }
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+  try {
+    const response = await fetch(`${API_BASE_URL.replace(/\/$/, "")}/health`, {
+      method: "GET",
+      signal: controller ? controller.signal : undefined
+    });
+    if (!response.ok) {
+      throw new ApiError(`Health check returned HTTP ${response.status}`, response.status);
+    }
+    return await response.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+/**
  * Loads the initial pre-populated sample audit on page startup.
  */
 export async function fetchInitialAudit() {

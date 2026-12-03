@@ -5,6 +5,7 @@ import {
   GRID_FACTOR,
   SAMPLE_PHOTO_URL,
   WORKDAYS_PER_YEAR,
+  ensureEquipmentClass,
   normalizeClassKey
 } from "./config.js";
 import { buildOfflineSvgUri } from "./components/icons.js";
@@ -62,7 +63,9 @@ export function escapeHtml(str) {
 }
 
 export function classStyle(key) {
-  return CLASS_STYLE[key] || CLASS_STYLE.monitor;
+  const norm = normalizeClassKey(key);
+  if (!CLASS_STYLE[norm]) ensureEquipmentClass(norm);
+  return CLASS_STYLE[norm] || CLASS_STYLE.monitor;
 }
 
 export function photoUrl() {
@@ -177,7 +180,12 @@ export function computeRecAnnualSaving(rec, classYearlyKg, totalYearlyKg) {
   if (rec.rate <= 0) return 0;
   if (rec.targetClass === "all") return Math.round(totalYearlyKg * rec.rate);
   if (rec.targetClass === "screens") {
-    const screensKg = (classYearlyKg.monitor || 0) + (classYearlyKg.laptop || 0) + (classYearlyKg.cpu || 0);
+    const screensKg =
+      (classYearlyKg.monitor || 0) +
+      (classYearlyKg.laptop || 0) +
+      (classYearlyKg.cpu || 0) +
+      (classYearlyKg.tv || 0) +
+      (classYearlyKg.smartboard || 0);
     return Math.round(screensKg * rec.rate);
   }
   return Math.round((classYearlyKg[rec.targetClass] || 0) * rec.rate);
@@ -313,8 +321,8 @@ export function applyAuditSession(session) {
   const imageMeta = session.image || null;
 
   state.items = (session.detections || []).map((d, idx) => {
-    const classKey = normalizeClassKey(d.class_key || d.classKey || d.label || "monitor");
-    const spec = EQUIPMENT_SPECS[classKey] || EQUIPMENT_SPECS.monitor;
+    const rawKey = d.class_key || d.classKey || d.label || "monitor";
+    const classKey = normalizeClassKey(rawKey);
     const rawBoxes = Array.isArray(d.boxes) ? d.boxes : (d.box ? [d.box] : []);
     const hasExplicitLabel = rawBoxes.some(b => b.label_pos !== undefined || b.labelPos !== undefined);
     const boxes = rawBoxes.map((b, bIdx) => {
@@ -332,6 +340,15 @@ export function applyAuditSession(session) {
     const first = boxes[0] || { x: 24, y: 24, w: 120, h: 48, conf: 0.9 };
     const conf = Number(d.confidence ?? first.conf ?? 0.9);
     const flagged = d.flagged !== undefined ? Boolean(d.flagged) : conf < FLAG_THRESHOLD;
+    const spec = ensureEquipmentClass(classKey, {
+      name: d.name,
+      category: d.category,
+      watts: d.watts,
+      hoursPerDay: d.hours_per_day ?? d.hoursPerDay,
+      embodiedPerUnit: d.embodied_per_unit_kg ?? d.embodiedPerUnit,
+      color: d.color,
+      flagged
+    });
     return {
       id: d.id || `det-${classKey}-${idx}`,
       classKey,
@@ -403,8 +420,9 @@ export function confirmFlaggedLocal(id) {
     item.qty = 0;
     item.mergedIntoId = existingGroup.id;
   } else {
+    const spec = ensureEquipmentClass(item.classKey, item);
     item.qty = item.originalQty;
-    item.name = EQUIPMENT_SPECS[item.classKey].plural;
+    item.name = spec.plural;
     item.category = "Verified by human";
   }
   state.calculation = null;
@@ -440,7 +458,8 @@ export function undoFlaggedLocal(id) {
   item.qty = item.originalQty;
   item.flagStatus = "pending";
   item.confidence = (getInstanceBoxes(item)[0] || {}).conf || item.confidence;
-  item.name = `${EQUIPMENT_SPECS[item.classKey].singular}?`;
+  const spec = ensureEquipmentClass(item.classKey, item);
+  item.name = `${spec.singular}?`;
   item.category = "Low score · check";
   state.calculation = null;
   state.planSummary = null;

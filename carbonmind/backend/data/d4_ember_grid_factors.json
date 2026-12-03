@@ -1,0 +1,13 @@
+{
+  "source": "D4 Ember (Archived National Electricity Grid Emission Factors)",
+  "version": "2026.1",
+  "default_region": "EGY",
+  "regions": {
+    "EGY": {
+      "name": "Egypt",
+      "grid_factor_kg_per_kwh": 0.45,
+      "workdays_per_year": 250,
+      "notes": "Egypt national electricity grid average emission factor (kgCO2e/kWh)"
+    }
+  }
+}

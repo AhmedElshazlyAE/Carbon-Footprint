@@ -281,6 +281,51 @@
     </div>
   </div>
 
+  <!-- ===================== VISION MODEL LOADING CANVAS OVERLAY ===================== -->
+  <div class="model-loader" id="modelLoaderOverlay" role="dialog" aria-modal="true" aria-labelledby="loaderTitle" aria-hidden="true">
+    <div class="model-loader-card">
+      <p class="loader-kicker">
+        <span class="loader-live-dot" aria-hidden="true"></span>
+        <span id="loaderKicker">Vision Engine · Loading Model</span>
+      </p>
+
+      <div class="loader-canvas-wrap" aria-hidden="true">
+        <div class="loader-orbit-ring"></div>
+        <canvas id="modelLoaderCanvas" width="232" height="232"></canvas>
+      </div>
+
+      <h2 class="loader-title" id="loaderTitle">Loading 3-Model Fusion Team</h2>
+      <p class="loader-sub" id="loaderSubtitle">Restoring YOLO26m-Custom + MobileViT + NanoDet weights (51.3M params)…</p>
+
+      <div class="loader-progress-wrap">
+        <div class="loader-progress-track" role="progressbar" aria-label="Vision model loading progress">
+          <div class="loader-progress-fill" id="loaderProgressFill"></div>
+        </div>
+        <div class="loader-progress-meta">
+          <span>First-boot TensorFlow load (~50–70s)</span>
+          <span class="mono" id="loaderElapsed">00:00</span>
+        </div>
+      </div>
+
+      <div class="loader-chips" aria-label="Backend readiness checks">
+        <span class="loader-chip" id="loaderChipModel" data-state="loading">Fusion Model · Loading…</span>
+        <span class="loader-chip" id="loaderChipCatalog" data-state="loading">99-Class Catalog · Pending</span>
+        <span class="loader-chip" id="loaderChipLlm" data-state="loading">Gemini 3 Flash · Checking…</span>
+      </div>
+
+      <p class="loader-error-note" id="loaderErrorNote" hidden></p>
+
+      <div class="loader-actions">
+        <button type="button" class="btn btn-sm" id="loaderDismissBtn">Browse sample while loading</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="loader-mini-pill" id="modelLoaderMini" aria-live="polite">
+    <span class="loader-live-dot" aria-hidden="true"></span>
+    <span id="loaderMiniText">Loading CV model · 00:00</span>
+  </button>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

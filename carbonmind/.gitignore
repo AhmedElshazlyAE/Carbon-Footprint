@@ -44,3 +44,7 @@ Desktop.ini
 .idea/
 *.swp
 *.swo
+*.pb
+*.keras
+variables.data-*
+carbonmind_fusion_team_savedmodel/

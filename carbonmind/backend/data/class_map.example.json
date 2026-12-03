@@ -1,0 +1,16 @@
+{
+  "_comment": "Template for your D1 model class_id -> class_name map. Copy to data/class_map.json and paste your exact training label map when ready.",
+  "box_format": "yxyx",
+  "box_coord_scale": "auto",
+  "classes": {
+    "0": "monitor",
+    "1": "cpu",
+    "2": "laptop",
+    "3": "ac",
+    "4": "projector",
+    "5": "keyboard",
+    "6": "mouse",
+    "7": "chair",
+    "8": "desk"
+  }
+}

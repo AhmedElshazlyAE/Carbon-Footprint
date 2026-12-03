@@ -217,6 +217,20 @@ export function renderStageDetect() {
     return "";
   }).join("");
 
+  const pendingFlags = flaggedItems.filter(it => it.flagStatus === "pending").length;
+  const flagSectionHtml = flaggedItems.length
+    ? `
+      <div class="flag-scroll-wrap">
+        <div class="flag-scroll-head">
+          <span class="flag-scroll-title">${icon("alert", 15)} Human check</span>
+          <span class="badge ${pendingFlags ? "badge-warn" : "badge-ok"} mono">${pendingFlags ? `${pendingFlags} pending` : "All reviewed"}</span>
+        </div>
+        <div class="flag-scroll" role="region" aria-label="Low-confidence items needing human check" tabindex="0">
+          ${flagHtml}
+        </div>
+      </div>`
+    : "";
+
   const included = getIncludedItems();
   const powerW = included.reduce((s, it) => s + it.watts * it.qty, 0);
   const counted = included.reduce((s, it) => s + it.qty, 0);
@@ -259,7 +273,7 @@ export function renderStageDetect() {
         </div>
         <ul class="det-list">${state.isScanning ? "" : rows}</ul>
         <div>
-          ${state.isScanning ? "" : flagHtml}
+          ${state.isScanning ? "" : flagSectionHtml}
           <dl class="det-totals">
             <div><dt>Items counted</dt><dd>${counted}</dd></div>
             <div><dt>Connected load</dt><dd>${fmt(powerW)}<small>W</small></dd></div>

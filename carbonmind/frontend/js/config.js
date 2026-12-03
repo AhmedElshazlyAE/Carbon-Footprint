@@ -6,7 +6,7 @@
  *   2. Point `API_BASE_URL` to your running backend (e.g. "http://localhost:8000/api/v1")
  *   See `docs/API_CONTRACT.md` for exact endpoint schemas and CORS headers.
  */
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = false;
 export const API_BASE_URL = "http://localhost:8000/api/v1";
 export const API_TIMEOUT_MS = 60000; // 60s to accommodate CV + VLM/LLM cold-start inference
 
@@ -53,7 +53,7 @@ export const AI_PREMADE_QUESTIONS = [
 export const CLASS_ALIASES = {
   monitor: "monitor",
   monitors: "monitor",
-  tv: "monitor",
+  computer_monitor: "monitor",
   tvmonitor: "monitor",
   screen: "monitor",
   display: "monitor",
@@ -61,11 +61,16 @@ export const CLASS_ALIASES = {
   cpus: "cpu",
   desktop: "cpu",
   desktop_cpu: "cpu",
+  desktop_tower: "cpu",
   pc: "cpu",
   computer: "cpu",
   tower: "cpu",
   system_unit: "cpu",
   workstation: "cpu",
+  digital_board: "smartboard",
+  dc_power_supply: "power_supply",
+  light_fixture: "ceiling_light",
+  cell_phone: "phone",
   laptop: "laptop",
   laptops: "laptop",
   notebook: "laptop",
@@ -93,10 +98,99 @@ export const CLASS_ALIASES = {
   stool: "chair"
 };
 
+// High-contrast palette for dynamically discovered model classes
+const DYNAMIC_PALETTE = [
+  "#0B6B4F",
+  "#1D4ED8",
+  "#6D4AFF",
+  "#0E7490",
+  "#B83276",
+  "#C2410C",
+  "#3F6212",
+  "#475569",
+  "#92400E",
+  "#0F766E",
+  "#7C2D12",
+  "#4338CA",
+  "#9D174D",
+  "#15803D",
+  "#1E40AF",
+  "#6B21A8"
+];
+
+function deterministicClassColor(key) {
+  let hash = 2166136261 >>> 0;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return DYNAMIC_PALETTE[(hash >>> 0) % DYNAMIC_PALETTE.length];
+}
+
+function humanizeClassKey(key) {
+  const acronyms = new Set(["ac", "cpu", "tv", "ups", "led", "pc", "3d"]);
+  return String(key || "equipment")
+    .split("_")
+    .filter(Boolean)
+    .map(w => (acronyms.has(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+function pluralizeLabel(singular) {
+  const low = singular.toLowerCase();
+  if (low.endsWith("s")) return singular;
+  if (low.endsWith("x") || low.endsWith("ch") || low.endsWith("sh")) return `${singular}es`;
+  if (low.endsWith("y") && singular.length > 1 && !"aeiou".includes(low[low.length - 2])) {
+    return `${singular.slice(0, -1)}ies`;
+  }
+  return `${singular}s`;
+}
+
 export function normalizeClassKey(rawKey) {
   const cleaned = String(rawKey || "")
     .trim()
     .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-  return CLASS_ALIASES[cleaned] || (EQUIPMENT_SPECS[cleaned] ? cleaned : "monitor");
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  if (!cleaned) return "monitor";
+  // Preserve ANY dynamic class the model outputs instead of collapsing to "monitor"
+  return CLASS_ALIASES[cleaned] || cleaned;
+}
+
+/**
+ * Ensures any dynamic class returned by the backend (e.g. desk, oscilloscope, class_42)
+ * is registered in EQUIPMENT_SPECS and CLASS_STYLE so all UI stages render safely.
+ */
+export function ensureEquipmentClass(rawKey, meta = {}) {
+  const key = normalizeClassKey(rawKey);
+
+  if (!EQUIPMENT_SPECS[key]) {
+    const cleanMetaName = String(meta.name || "").replace(/\?$/, "").trim();
+    const singular = meta.singular || (cleanMetaName && meta.flagged ? cleanMetaName : humanizeClassKey(key));
+    const plural = meta.plural || (cleanMetaName && !meta.flagged ? cleanMetaName : pluralizeLabel(singular));
+    EQUIPMENT_SPECS[key] = {
+      key,
+      plural,
+      singular,
+      category: meta.category && meta.category !== "Low score · check" ? meta.category : "Detected Equipment",
+      watts: Number(meta.watts ?? 0),
+      hoursPerDay: Number(meta.hoursPerDay ?? 0),
+      embodiedPerUnit: Number(meta.embodiedPerUnit ?? 25),
+      minQty: 1,
+      maxQty: 10
+    };
+  }
+
+  if (!CLASS_STYLE[key]) {
+    const spec = EQUIPMENT_SPECS[key];
+    CLASS_STYLE[key] = {
+      color: meta.color || deterministicClassColor(key),
+      text: "#FFFFFF",
+      label: spec.singular.toLowerCase()
+    };
+  } else if (meta.color && !["monitor", "cpu", "chair", "keyboard", "mouse", "laptop", "projector", "ac"].includes(key)) {
+    CLASS_STYLE[key].color = meta.color;
+  }
+
+  return EQUIPMENT_SPECS[key];
 }

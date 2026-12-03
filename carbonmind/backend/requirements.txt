@@ -1,0 +1,21 @@
+# CarbonMind Backend Dependencies (100% Free / Open-Source + Google AI Studio Free Tier)
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0
+pillow>=10.4.0,<12.0.0
+numpy>=1.26.0,<3.0.0
+
+# Multimodal LLM (Google AI Studio Free Tier: gemini-3-flash-preview / gemini-3.1-flash-lite)
+google-genai>=1.0.0
+
+# Optional: TensorFlow SavedModel runtime for carbonmind_fusion_team_savedmodel
+# Install tensorflow (or tensorflow-cpu on CPU-only machines):
+#   pip install tensorflow
+# Optional: Supabase D6 persistence (free tier when you create a project URL later):
+#   pip install supabase
+
+# Testing
+pytest>=8.3.0,<9.0.0
+httpx>=0.27.0,<1.0.0

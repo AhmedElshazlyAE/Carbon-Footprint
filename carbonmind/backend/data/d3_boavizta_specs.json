@@ -1,0 +1,201 @@
+{
+  "source": "D3 Boavizta (Archived Reference IT Hardware LCA & Power Catalog)",
+  "version": "2026.1",
+  "units": {
+    "watts": "W (typical active operational draw)",
+    "hours_per_day": "h/day (institutional academic/office default)",
+    "embodied_per_unit_kg": "kgCO2e (one-time cradle-to-gate manufacturing)"
+  },
+  "classes": {
+    "monitor": {
+      "plural": "Monitors",
+      "singular": "Monitor",
+      "category": "Displays",
+      "watts": 35,
+      "hours_per_day": 8,
+      "embodied_per_unit_kg": 280,
+      "color": "#0B6B4F"
+    },
+    "cpu": {
+      "plural": "Desktop CPUs",
+      "singular": "Desktop CPU",
+      "category": "Workstations",
+      "watts": 95,
+      "hours_per_day": 8,
+      "embodied_per_unit_kg": 310,
+      "color": "#1D4ED8"
+    },
+    "laptop": {
+      "plural": "Laptops",
+      "singular": "Laptop",
+      "category": "Portable IT",
+      "watts": 45,
+      "hours_per_day": 6,
+      "embodied_per_unit_kg": 210,
+      "color": "#6D4AFF"
+    },
+    "projector": {
+      "plural": "Projectors",
+      "singular": "Projector",
+      "category": "Presentation",
+      "watts": 240,
+      "hours_per_day": 3,
+      "embodied_per_unit_kg": 190,
+      "color": "#B83276"
+    },
+    "keyboard": {
+      "plural": "Keyboards",
+      "singular": "Keyboard",
+      "category": "Peripherals",
+      "watts": 2,
+      "hours_per_day": 8,
+      "embodied_per_unit_kg": 18,
+      "color": "#475569"
+    },
+    "mouse": {
+      "plural": "Mice",
+      "singular": "Mouse",
+      "category": "Peripherals",
+      "watts": 1,
+      "hours_per_day": 8,
+      "embodied_per_unit_kg": 9,
+      "color": "#3F6212"
+    },
+    "printer": {
+      "plural": "Printers",
+      "singular": "Printer",
+      "category": "Office IT",
+      "watts": 120,
+      "hours_per_day": 2,
+      "embodied_per_unit_kg": 165
+    },
+    "scanner": {
+      "plural": "Scanners",
+      "singular": "Scanner",
+      "category": "Office IT",
+      "watts": 25,
+      "hours_per_day": 2,
+      "embodied_per_unit_kg": 75
+    },
+    "tv": {
+      "plural": "TVs & Displays",
+      "singular": "TV",
+      "category": "Displays",
+      "watts": 90,
+      "hours_per_day": 5,
+      "embodied_per_unit_kg": 420
+    },
+    "smartboard": {
+      "plural": "Smartboards",
+      "singular": "Smartboard",
+      "category": "Presentation",
+      "watts": 180,
+      "hours_per_day": 5,
+      "embodied_per_unit_kg": 540
+    },
+    "router": {
+      "plural": "Routers & APs",
+      "singular": "Router",
+      "category": "Networking",
+      "watts": 12,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 35
+    },
+    "network_switch": {
+      "plural": "Network Switches",
+      "singular": "Network Switch",
+      "category": "Networking",
+      "watts": 45,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 110
+    },
+    "server": {
+      "plural": "Servers",
+      "singular": "Server",
+      "category": "Compute",
+      "watts": 350,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 1200
+    },
+    "tablet": {
+      "plural": "Tablets",
+      "singular": "Tablet",
+      "category": "Portable IT",
+      "watts": 10,
+      "hours_per_day": 5,
+      "embodied_per_unit_kg": 85
+    },
+    "phone": {
+      "plural": "Phones",
+      "singular": "Phone",
+      "category": "Portable IT",
+      "watts": 5,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 60
+    },
+    "speaker": {
+      "plural": "Speakers",
+      "singular": "Speaker",
+      "category": "Audio / AV",
+      "watts": 18,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 28
+    },
+    "webcam": {
+      "plural": "Webcams",
+      "singular": "Webcam",
+      "category": "Peripherals",
+      "watts": 3,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 14
+    },
+    "headset": {
+      "plural": "Headsets",
+      "singular": "Headset",
+      "category": "Peripherals",
+      "watts": 1,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 16
+    },
+    "ups": {
+      "plural": "UPS Units",
+      "singular": "UPS",
+      "category": "Power",
+      "watts": 20,
+      "hours_per_day": 24,
+      "embodied_per_unit_kg": 95
+    },
+    "oscilloscope": {
+      "plural": "Oscilloscopes",
+      "singular": "Oscilloscope",
+      "category": "Lab Equipment",
+      "watts": 65,
+      "hours_per_day": 5,
+      "embodied_per_unit_kg": 260
+    },
+    "power_supply": {
+      "plural": "Bench Power Supplies",
+      "singular": "Power Supply",
+      "category": "Lab Equipment",
+      "watts": 80,
+      "hours_per_day": 5,
+      "embodied_per_unit_kg": 140
+    },
+    "microscope": {
+      "plural": "Microscopes",
+      "singular": "Microscope",
+      "category": "Lab Equipment",
+      "watts": 25,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 130
+    },
+    "3d_printer": {
+      "plural": "3D Printers",
+      "singular": "3D Printer",
+      "category": "Lab Equipment",
+      "watts": 220,
+      "hours_per_day": 4,
+      "embodied_per_unit_kg": 290
+    }
+  }
+}

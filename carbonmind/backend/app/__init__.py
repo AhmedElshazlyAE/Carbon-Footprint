@@ -1,0 +1,1 @@
+"""CarbonMind FastAPI Backend Package."""

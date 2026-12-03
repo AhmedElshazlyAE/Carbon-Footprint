@@ -59,6 +59,7 @@ function renderVerifyCard(flaggedItem) {
 
 export function renderStageVerify() {
   const flaggedItems = getFlaggedItems();
+  const pendingFlags = flaggedItems.filter(it => it.flagStatus === "pending").length;
   const tableItems = state.items.filter(
     it => it.flagStatus !== "pending" && it.flagStatus !== "rejected" && !it.mergedIntoId
   );
@@ -67,12 +68,22 @@ export function renderStageVerify() {
     ${renderApiAlert()}
     <div class="stage-head">
       <h2>Human check</h2>
+      ${flaggedItems.length
+        ? `<span class="badge ${pendingFlags ? "badge-warn" : "badge-ok"} mono">${pendingFlags} pending · ${flaggedItems.length} flagged</span>`
+        : ""}
     </div>
     <div class="stage-grid">
-      <div class="verify-list">
-        ${flaggedItems.length
-          ? flaggedItems.map(renderVerifyCard).join("")
-          : `<p class="subtitle">No low-confidence detections in this photo.</p>`}
+      <div class="verify-col">
+        ${flaggedItems.length ? `
+          <div class="verify-scroll-head">
+            <h3 class="summary-heading">Low-confidence detections</h3>
+            <span class="verify-scroll-hint">Scroll to review all ${flaggedItems.length}</span>
+          </div>` : ""}
+        <div class="verify-list" role="region" aria-label="Low-confidence detections to verify" tabindex="0">
+          ${flaggedItems.length
+            ? flaggedItems.map(renderVerifyCard).join("")
+            : `<p class="subtitle">No low-confidence detections in this photo.</p>`}
+        </div>
       </div>
 
       <div>
