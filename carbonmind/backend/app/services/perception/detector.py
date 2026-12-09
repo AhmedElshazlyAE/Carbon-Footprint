@@ -337,6 +337,8 @@ class TFFusionDetector(BaseDetector):
 
             class_id = int(classes[idx])
             raw_label = self.catalog.label_for_class_id(class_id)
+            if self.catalog.is_ignored_label(raw_label):
+                continue
             x_px, y_px, w_px, h_px = decode_model_box_to_pixels(
                 raw_box=boxes[idx],
                 orig_w=pre.orig_width,

@@ -48,3 +48,9 @@ Desktop.ini
 *.keras
 variables.data-*
 carbonmind_fusion_team_savedmodel/
+*_savedmodel/
+Computer Vision Data/
+Computer Vision Data_v2_cleaned/
+carbonmind_v2_cleaned.zip
+DownloadExternal.py
+

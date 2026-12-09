@@ -210,6 +210,7 @@ class EquipmentCatalog:
         self.class_id_map: dict[int, str] = {}
         self.class_map_loaded: bool = False
         self.class_map_meta: dict[str, Any] = {}
+        self.ignored_labels: set[str] = set()
         self._load_optional_class_map(settings.resolve_path(settings.class_map_path))
 
     @staticmethod
@@ -249,8 +250,11 @@ class EquipmentCatalog:
             self.class_map_meta = {
                 k: v
                 for k, v in data.items()
-                if k in {"box_format", "box_coord_scale", "ensemble", "input_size", "recommended_conf_min"}
+                if k in {"box_format", "box_coord_scale", "ensemble", "input_size", "recommended_conf_min", "ignore_at_inference"}
             }
+        self.ignored_labels: set[str] = {
+            _slugify(lbl) for lbl in (self.class_map_meta.get("ignore_at_inference") or []) if isinstance(lbl, str)
+        }
 
         if isinstance(raw_classes, list):
             for idx, label in enumerate(raw_classes):
@@ -278,6 +282,10 @@ class EquipmentCatalog:
         if slug in CLASS_ALIASES:
             return CLASS_ALIASES[slug]
         return slug
+
+    def is_ignored_label(self, raw_label: str) -> bool:
+        """True for auxiliary sink classes (e.g. `person`) trained to absorb false positives."""
+        return _slugify(raw_label) in self.ignored_labels or self.normalize_class_key(raw_label) in self.ignored_labels
 
     def label_for_class_id(self, class_id: int) -> str:
         """Resolve an integer model class ID to its label, or a clean placeholder if class_map is deferred."""

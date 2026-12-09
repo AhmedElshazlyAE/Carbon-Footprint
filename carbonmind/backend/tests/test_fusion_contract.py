@@ -65,3 +65,21 @@ def test_pdf_normalized_yxyx_box_conversion_exact_match() -> None:
     assert round(y, 2) == round(0.20 * H, 2)
     assert round(x + w, 2) == round(0.60 * W, 2)
     assert round(y + h, 2) == round(0.70 * H, 2)
+
+
+def test_catalog_ignores_auxiliary_person_sink_class(tmp_path) -> None:
+    import json
+
+    cmap_file = tmp_path / "class_map_v2.json"
+    cmap_file.write_text(
+        json.dumps(
+            {
+                "ignore_at_inference": ["person"],
+                "classes": {"0": "air_conditioner", "90": "person"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    catalog = EquipmentCatalog(Settings(class_map_path=str(cmap_file)))
+    assert catalog.is_ignored_label("person") is True
+    assert catalog.is_ignored_label("air_conditioner") is False
