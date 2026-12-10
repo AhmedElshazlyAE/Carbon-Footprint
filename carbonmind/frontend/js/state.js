@@ -21,13 +21,13 @@ export const reduceMotion =
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const state = {
-  auditId: "aud_sample_lab_01",
-  activeDemoId: "lab",
-  filename: "Lab_Room_01.jpg",
-  photoAlt: "University computer lab with rows of desktop monitors, CPUs, keyboards, mice, and office chairs",
+  auditId: null,
+  activeDemoId: null,
+  filename: "",
+  photoAlt: "",
   photoObjectPos: "50% 50%",
   photoSvgPar: "xMidYMid slice",
-  fallbackKind: "lab",
+  fallbackKind: null,
   samplePhotoOffline: false,
   heroPhotoOffline: false,
   stage: 0,
@@ -45,7 +45,10 @@ export const state = {
   calculation: null,
   planSummary: null,
   chatMessages: [],
-  aiTyping: false
+  aiTyping: false,
+  cpuHintDismissed: false,
+  roomLoaded: false,
+  planCopied: false
 };
 
 export function fmt(n) {
@@ -70,8 +73,7 @@ export function classStyle(key) {
 
 export function photoUrl() {
   if (state.customPhotoUrl) return state.customPhotoUrl;
-  if (state.samplePhotoOffline) return buildOfflineSvgUri(state.fallbackKind || "lab");
-  return SAMPLE_PHOTO_URL;
+  return "";
 }
 
 export function countSpan(key, value, opts = {}) {
@@ -109,15 +111,18 @@ export function animateNumbers(root) {
 
   scope.querySelectorAll("[data-bar]").forEach(el => {
     const key = el.dataset.bar;
-    const to = el.style.width;
-    const from = key in prevBars ? prevBars[key] : "0%";
+    const to = Number(el.dataset.scale ?? 1);
+    const from = key in prevBars ? prevBars[key] : 0.04;
     prevBars[key] = to;
-    if (reduceMotion || from === to || typeof requestAnimationFrame === "undefined") return;
+    if (reduceMotion || from === to || typeof requestAnimationFrame === "undefined") {
+      el.style.transform = `scaleX(${to})`;
+      return;
+    }
     el.style.transition = "none";
-    el.style.width = from;
+    el.style.transform = `scaleX(${from})`;
     void el.offsetWidth;
     el.style.transition = "";
-    requestAnimationFrame(() => { el.style.width = to; });
+    requestAnimationFrame(() => { el.style.transform = `scaleX(${to})`; });
   });
 }
 
@@ -402,6 +407,8 @@ export function applyAuditSession(session) {
 
   state.calculation = session.calculation || null;
   state.planSummary = session.action_plan || null;
+  state.cpuHintDismissed = false;
+  state.planCopied = false;
 }
 
 export function confirmFlaggedLocal(id) {
@@ -476,6 +483,44 @@ export function adjustItemLocal(id, field, delta) {
   return true;
 }
 
+/**
+ * 1-click Stage 2 helper for computer labs where desktop towers are hidden under desks
+ * or flat silver SFF cases missed by the camera.
+ */
+export function addMatchingCpusLocal(targetQty) {
+  const qty = Math.max(1, Math.round(Number(targetQty) || 0));
+  if (!qty) return false;
+  const spec = ensureEquipmentClass("cpu");
+  const existing = state.items.find(
+    it => !it.flagged && !it.mergedIntoId && it.classKey === "cpu"
+  );
+  if (existing) {
+    existing.qty = Math.max(existing.qty, qty);
+  } else {
+    state.items.push({
+      id: "manual-cpus",
+      classKey: "cpu",
+      name: spec.plural,
+      category: "Added by reviewer (under-desk)",
+      qty,
+      originalQty: qty,
+      watts: spec.watts,
+      hoursPerDay: spec.hoursPerDay,
+      embodiedPerUnit: spec.embodiedPerUnit,
+      confidence: 0.99,
+      flagged: false,
+      flagStatus: "none",
+      mergedIntoId: null,
+      box: { x: 0, y: 0, w: 0, h: 0 },
+      boxes: []
+    });
+  }
+  state.cpuHintDismissed = true;
+  state.calculation = null;
+  state.planSummary = null;
+  return true;
+}
+
 export function toggleRecLocal(id, mode) {
   const rec = state.recommendations.find(r => r.id === id);
   if (!rec) return false;
@@ -517,4 +562,27 @@ export function serializeSelectedActions(recs = state.recommendations) {
     applied: r.applied,
     dismissed: r.dismissed
   }));
+}
+
+export function buildPlanSummaryText() {
+  const m = getMetrics();
+  const targetKg = Math.max(0, m.yearlyUseKg - m.savedYearlyKg);
+  const lines = [
+    `CarbonMind Room Audit — ${state.filename}`,
+    `Grid: ${GRID_FACTOR} kgCO₂e/kWh · ${WORKDAYS_PER_YEAR} workdays/yr`,
+    `Annual electricity: ${fmt(m.yearlyUseKg)} kgCO₂e/yr (${fmt(Math.round(m.yearlyKwh))} kWh/yr)`,
+    `Equipment manufacturing: ${fmt(m.manufacturingKg)} kgCO₂e (one-time)`,
+    `Applied actions (${m.appliedRecs.length}):`
+  ];
+  if (m.appliedRecs.length) {
+    m.appliedRecs.forEach(r => {
+      const impact = r.annualKgSaved > 0 ? `−${fmt(r.annualKgSaved)} kgCO₂e/yr` : "Avoids new build";
+      lines.push(`- ${r.title}: ${impact}`);
+    });
+  } else {
+    lines.push("- None applied yet");
+  }
+  lines.push(`Total annual savings: −${fmt(m.savedYearlyKg)} kgCO₂e/yr (−${m.savedPct}%)`);
+  lines.push(`Target electricity: ${fmt(targetKg)} kgCO₂e/yr`);
+  return lines.join("\n");
 }

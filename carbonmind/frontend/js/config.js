@@ -12,7 +12,7 @@ export const API_TIMEOUT_MS = 60000; // 60s to accommodate CV + VLM/LLM cold-sta
 
 export const GRID_FACTOR = 0.45; // kgCO2e per kWh (Egypt electricity grid)
 export const WORKDAYS_PER_YEAR = 250;
-export const FLAG_THRESHOLD = 0.70;
+export const FLAG_THRESHOLD = 0.62;
 export const WARN_STROKE = "#F59E0B";
 
 export const SAMPLE_PHOTO_URL = "./assets/demo-photos/Lab_Room_01.jpg";

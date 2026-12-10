@@ -33,8 +33,8 @@ class Settings(BaseSettings):
     box_format: Literal["yxyx", "xyxy", "xywh"] = "yxyx"
     box_coord_scale: Literal["auto", "normalized", "model_px"] = "normalized"
     model_input_size: int = Field(default=640, ge=64, le=2048)
-    conf_min: float = Field(default=0.55, ge=0.0, le=1.0)
-    flag_threshold: float = Field(default=0.70, ge=0.0, le=1.0)
+    conf_min: float = Field(default=0.48, ge=0.0, le=1.0)
+    flag_threshold: float = Field(default=0.62, ge=0.0, le=1.0)
     enable_post_nms: bool = True
     nms_iou_same_class: float = Field(default=0.45, ge=0.1, le=1.0)
     nms_iou_cross_class: float = Field(default=0.65, ge=0.1, le=1.0)

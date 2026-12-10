@@ -2,21 +2,25 @@ import {
   askAssistant,
   calculateCarbon,
   detectRoom,
-  fetchInitialAudit,
   formatAssistantReply,
   saveActionPlan,
   verifyAudit
 } from "./api.js";
 import { USE_MOCK_API } from "./config.js";
-import { getInitialSampleAudit } from "./mockService.js";
 import {
+  addMatchingCpusLocal,
   adjustItemLocal,
   animateNumbers,
   applyAuditSession,
+  buildPlanSummaryText,
   confirmFlaggedLocal,
+  countPendingFlags,
   escapeHtml,
+  fmt,
+  getIncludedItems,
   getMetrics,
   hasPendingFlag,
+  photoUrl,
   reduceMotion,
   rejectFlaggedLocal,
   serializeSelectedActions,
@@ -26,92 +30,323 @@ import {
   undoFlaggedLocal
 } from "./state.js";
 import { updateForecastView } from "./components/footprintSvg.js";
-import { initHeroOverlay, renderHeroOverlay, updateHeroStats } from "./components/hero.js";
-import { buildOfflineSvgUri } from "./components/icons.js";
+import { updateHeroStats } from "./components/hero.js";
+import { buildOfflineSvgUri, icon } from "./components/icons.js";
+import { renderStageStart } from "./components/stageStart.js";
 import { renderStageAction, scrollAiMessages } from "./components/stageAction.js";
 import { applyBoxVisibility, renderStageDetect, setHover, triggerBeam } from "./components/stageDetect.js";
 import { renderStageCalculate } from "./components/stageCalculate.js";
 import { renderStageVerify } from "./components/stageVerify.js";
 import { initModelLoader, isBackendModelReady, reopenModelLoader } from "./components/modelLoader.js";
+import { initHairlineSpecs, mountHairlineFigure } from "./hairline/host.js";
+
+const hlFigures = { daylight: null };
+
+function syncHairlines() {
+  const daySlot = document.getElementById("hlDaylightSlot");
+  const m = getMetrics();
+  const lightRec = (m.resolvedRecs || []).find(r => r.id === "daylight-lights");
+  const lightsApplied = Boolean((lightRec && lightRec.applied) || (state.lighting && !state.lighting.lightsOn));
+  const dayIntensity = lightsApplied ? 1 : 0.45;
+  if (daySlot) {
+    if (!hlFigures.daylight) {
+      hlFigures.daylight = mountHairlineFigure(daySlot, "daylight", {
+        title: "daylight harvest",
+        intensity: dayIntensity,
+        play: false
+      });
+    } else {
+      if (hlFigures.daylight.cardEl.parentElement !== daySlot) {
+        daySlot.replaceChildren(hlFigures.daylight.cardEl);
+      }
+      hlFigures.daylight.update({ intensity: dayIntensity });
+    }
+  }
+}
 
 let uploadSeq = 0;
 let verifySeq = 0;
 let planSeq = 0;
 let aiSeq = 0;
+let copyTimer = null;
 let cameraStream = null;
 let queuedUploadFile = null;
-let sampleLoadedFromBackend = false;
 
 function handleImgFallback(img) {
   if (!img || img.dataset.fellBack) return;
   img.dataset.fellBack = "1";
   const kind = img.dataset.fallback || "lab";
   img.src = buildOfflineSvgUri(kind);
-  if (kind === "hero") {
-    state.heroPhotoOffline = true;
-    renderHeroOverlay();
-  }
+  if (kind === "hero") state.heroPhotoOffline = true;
   if (kind === "lab" && !state.customPhotoUrl) {
     state.samplePhotoOffline = true;
     if (state.stage === 1) render();
   }
 }
 
-function bindStageImages(panel) {
-  panel.querySelectorAll("img[data-fallback]").forEach(img => {
+function bindPanelImages(scope) {
+  scope.querySelectorAll("img[data-fallback]").forEach(img => {
     img.addEventListener("error", () => handleImgFallback(img));
     if (img.complete && img.naturalWidth === 0) handleImgFallback(img);
   });
 }
 
-function updateStepperUI() {
-  const pending = hasPendingFlag();
-  const dot = document.getElementById("humanCheckDot");
-  if (dot) dot.style.display = pending ? "inline-block" : "none";
+let lastActiveW = 0;
+let roRafId = 0;
 
-  document.querySelectorAll("#stepperNav .step-btn").forEach((btn, i) => {
-    btn.classList.toggle("active", i === state.stage);
-    btn.classList.toggle("done", i < state.stage);
-    if (i === state.stage) btn.setAttribute("aria-current", "step");
-    else btn.removeAttribute("aria-current");
-  });
-  document.querySelectorAll(".nav-link").forEach(a => {
-    a.classList.toggle("is-current", a.dataset.stage !== undefined && Number(a.dataset.stage) === state.stage);
-  });
-}
-
-export function render() {
-  updateStepperUI();
-  const panel = document.getElementById("stagePanel");
-  if (!panel) return;
-
-  if (state.stage === 0) panel.innerHTML = renderStageDetect();
-  else if (state.stage === 1) panel.innerHTML = renderStageVerify();
-  else if (state.stage === 2) panel.innerHTML = renderStageCalculate();
-  else panel.innerHTML = renderStageAction();
-
-  bindStageImages(panel);
-  if (state.stage === 0 && state.hoveredId) setHover(state.hoveredId);
-  animateNumbers(panel);
-  updateHeroStats();
-}
-
-function goToStage(idx) {
-  state.stage = idx;
-  render();
-  const nav = document.getElementById("stepperNav");
-  if (nav && nav.getBoundingClientRect().top < 0) {
-    nav.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+function syncAccordionWidth() {
+  const acc = document.getElementById("workspaceAccordion");
+  if (!acc) return;
+  const w = Math.max(320, Math.round(acc.clientWidth - 240));
+  if (w !== lastActiveW) {
+    lastActiveW = w;
+    acc.style.setProperty("--active-w", `${w}px`);
   }
 }
 
-function jumpToHumanCheck() {
-  state.stage = 1;
-  render();
-  const ws = document.getElementById("workspace");
-  if (!ws) return;
-  ws.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
-  ws.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+function updateScrollFade() {
+  const acc = document.getElementById("workspaceAccordion");
+  if (!acc) return;
+  acc.querySelectorAll(".acc-panel").forEach((panelEl, idx) => {
+    const body = document.getElementById(`panelBody${idx}`);
+    if (!body || !panelEl.classList.contains("is-active")) {
+      panelEl.classList.remove("has-scroll-more");
+      return;
+    }
+    const hasMore = body.scrollHeight - body.scrollTop - body.clientHeight > 10;
+    panelEl.classList.toggle("has-scroll-more", hasMore);
+  });
+}
+
+const STAGE_META = [
+  {
+    idx: "01",
+    title: "Start",
+    desc: "Upload or capture a room photo to start an audit",
+    metric: () => (state.roomLoaded ? escapeHtml(state.filename) : "Ready to scan")
+  },
+  {
+    idx: "02",
+    title: "Spot & count",
+    desc: "Group equipment, corner reticles, and rated wattage",
+    metric: () => {
+      const inc = getIncludedItems();
+      const cnt = inc.reduce((s, it) => s + (it.qty || 0), 0);
+      const pw = inc.reduce((s, it) => s + it.watts * it.qty, 0);
+      return state.roomLoaded ? `${fmt(cnt)} items · ${fmt(pw)} W` : "Awaiting scan";
+    }
+  },
+  {
+    idx: "03",
+    title: "Human check",
+    desc: "Verify detections below 0.70 confidence and hours",
+    metric: () => {
+      if (!state.roomLoaded) return "Gate < 0.70";
+      const pend = countPendingFlags();
+      return pend > 0 ? `${pend} item${pend === 1 ? "" : "s"} pending` : "All items verified";
+    }
+  },
+  {
+    idx: "04",
+    title: "Calculate",
+    desc: "Separate yearly electricity from upfront build carbon",
+    metric: () => {
+      if (!state.roomLoaded) return "Use vs. build";
+      const m = getMetrics();
+      return `${fmt(m.yearlyUseKg)} kg/yr · ${fmt(m.manufacturingKg)} kg build`;
+    }
+  },
+  {
+    idx: "05",
+    title: "Take action",
+    desc: "Daylight check, Gemma advisor, and ranked savings",
+    metric: () => {
+      if (!state.roomLoaded) return "Ranked savings";
+      const m = getMetrics();
+      return m.savedYearlyKg > 0 ? `−${fmt(m.savedYearlyKg)} kg/yr (−${m.savedPct}%)` : "Rank room actions";
+    }
+  }
+];
+
+function hideSpineTooltip() {
+  const tip = document.getElementById("spineTooltip");
+  if (!tip) return;
+  tip.classList.remove("is-visible");
+  tip.setAttribute("aria-hidden", "true");
+}
+
+function showSpineTooltip(spineEl, idx) {
+  const acc = document.getElementById("workspaceAccordion");
+  const tip = document.getElementById("spineTooltip");
+  const meta = STAGE_META[idx];
+  if (!acc || !tip || !meta || idx === state.stage || window.innerWidth <= 960) {
+    hideSpineTooltip();
+    return;
+  }
+
+  const stIdx = document.getElementById("stIdx");
+  const stTitle = document.getElementById("stTitle");
+  const stDesc = document.getElementById("stDesc");
+  const stMetric = document.getElementById("stMetric");
+  if (stIdx) stIdx.textContent = meta.idx;
+  if (stTitle) stTitle.textContent = meta.title;
+  if (stDesc) stDesc.textContent = meta.desc;
+  if (stMetric) stMetric.textContent = meta.metric();
+
+  const panelEl = spineEl.closest(".acc-panel");
+  const panelLeft = panelEl ? panelEl.offsetLeft : 0;
+  const panelW = panelEl ? panelEl.offsetWidth : 60;
+  if (idx < state.stage) {
+    tip.dataset.side = "right";
+    tip.style.left = `${panelLeft + Math.max(panelW, 74) + 8}px`;
+    tip.style.right = "auto";
+  } else {
+    tip.dataset.side = "left";
+    tip.style.right = `${Math.max(8, acc.clientWidth - panelLeft + 8)}px`;
+    tip.style.left = "auto";
+  }
+
+  tip.setAttribute("aria-hidden", "false");
+  tip.classList.add("is-visible");
+}
+
+function compactKg(n) {
+  const v = Math.round(Number(n) || 0);
+  if (v >= 10000) return `${(v / 1000).toFixed(1)}k`;
+  return fmt(v);
+}
+
+function updateAccordionUI() {
+  const acc = document.getElementById("workspaceAccordion");
+  if (!acc) return;
+
+  const panels = acc.querySelectorAll(".acc-panel");
+  panels.forEach((panelEl, i) => {
+    const active = i === state.stage;
+    panelEl.classList.toggle("is-active", active);
+    panelEl.classList.toggle("is-done", state.roomLoaded && i < state.stage);
+    const spine = document.getElementById(`accSpine${i}`);
+    if (spine) spine.setAttribute("aria-expanded", String(active));
+  });
+  document.querySelectorAll('#method .pipe-card[data-stage]').forEach(btn => {
+    btn.classList.toggle("is-current", Number(btn.dataset.stage) === state.stage);
+  });
+  hideSpineTooltip();
+  requestAnimationFrame(updateScrollFade);
+
+  const m = getMetrics();
+  const pendingCount = countPendingFlags();
+  const counted = getIncludedItems().reduce((s, it) => s + (it.qty || 0), 0);
+
+  const cue0 = document.getElementById("spineCue0");
+  const cue1 = document.getElementById("spineCue1");
+  const cue2 = document.getElementById("spineCue2");
+  const cue3 = document.getElementById("spineCue3");
+  const cue4 = document.getElementById("spineCue4");
+
+  if (cue0) {
+    cue0.innerHTML = `<span class="status-dot ${state.roomLoaded ? "is-ok" : ""}" aria-hidden="true"></span>`;
+  }
+  if (cue1) {
+    cue1.textContent = state.roomLoaded ? String(counted) : "—";
+  }
+  if (cue2) {
+    if (!state.roomLoaded) {
+      cue2.textContent = "—";
+    } else if (pendingCount > 0) {
+      cue2.innerHTML = `<span class="spine-cue-warn"><span class="status-dot is-warn" aria-hidden="true"></span>${pendingCount}</span>`;
+    } else {
+      cue2.innerHTML = `<span class="spine-cue-ok" aria-label="All reviewed">${icon("check", 14, 1.8)}</span>`;
+    }
+  }
+  if (cue3) {
+    cue3.textContent = state.roomLoaded ? compactKg(m.yearlyUseKg) : "—";
+  }
+  if (cue4) {
+    cue4.textContent = state.roomLoaded ? (m.savedPct > 0 ? `−${m.savedPct}%` : "0%") : "—";
+  }
+}
+
+export function render() {
+  const renderers = [
+    renderStageStart,
+    renderStageDetect,
+    renderStageVerify,
+    renderStageCalculate,
+    renderStageAction
+  ];
+
+  renderers.forEach((fn, idx) => {
+    const host = document.getElementById(`panelInner${idx}`);
+    if (!host) return;
+    host.innerHTML = fn();
+    bindPanelImages(host);
+  });
+
+  updateAccordionUI();
+  if (state.stage === 1 && state.hoveredId) setHover(state.hoveredId);
+  const activeHost = document.getElementById(`panelInner${state.stage}`);
+  if (activeHost) animateNumbers(activeHost);
+  updateHeroStats();
+  syncHairlines();
+}
+
+function goToStage(idx) {
+  const next = Math.max(0, Math.min(4, Number(idx) || 0));
+  state.stage = next;
+  updateAccordionUI();
+  updateHeroStats();
+
+  const activeHost = document.getElementById(`panelInner${next}`);
+  if (activeHost) animateNumbers(activeHost);
+  if (next === 1 && state.hoveredId) setHover(state.hoveredId);
+
+  const acc = document.getElementById("workspaceAccordion");
+  if (acc) {
+    const isMobile = typeof window !== "undefined" && window.innerWidth <= 960;
+    if (isMobile) {
+      const targetPanel = acc.querySelector(`.acc-panel[data-panel="${next}"]`);
+      if (targetPanel) {
+        targetPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+      }
+    } else if (acc.getBoundingClientRect().top < 0) {
+      acc.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
+  }
+}
+
+function setFootprintSlotHover(slotId) {
+  const wrap = document.getElementById("panelInner3");
+  if (!wrap) return;
+  wrap.querySelectorAll("[data-fp-slot]").forEach(el => {
+    el.classList.toggle("is-hover", Boolean(slotId) && el.dataset.fpSlot === slotId);
+  });
+}
+
+async function copyPlanSummary() {
+  const text = buildPlanSummaryText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    state.planCopied = true;
+    if (copyTimer) clearTimeout(copyTimer);
+    render();
+    copyTimer = setTimeout(() => {
+      state.planCopied = false;
+      render();
+    }, 2000);
+  } catch (_) {}
 }
 
 /* ---------- Async API Coordination ---------- */
@@ -127,8 +362,7 @@ async function syncVerificationAndCalculation() {
       state.apiError = null;
       render();
     } else if (!USE_MOCK_API) {
-      updateHeroStats();
-      if (state.stage === 2) render();
+      render();
     }
   } catch (err) {
     if (seq !== verifySeq) return;
@@ -181,7 +415,8 @@ async function processUploadedFile(file) {
   state.lastUploadedFile = file;
   state.customPhotoUrl = objectUrl;
   state.filename = file.name || "Uploaded_Room.jpg";
-  state.stage = 0;
+  state.roomLoaded = true;
+  state.stage = 1;
   state.hoveredId = null;
   state.forecastYears = 1;
   state.classFilter = "all";
@@ -191,11 +426,6 @@ async function processUploadedFile(file) {
   state.isScanning = true;
   render();
   triggerBeam();
-
-  const ws = document.getElementById("stepperNav");
-  if (ws && typeof ws.scrollIntoView === "function") {
-    ws.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-  }
 
   try {
     const session = await detectRoom(file);
@@ -250,7 +480,7 @@ async function askAiQuestion(text) {
   } catch (err) {
     if (seq !== aiSeq) return;
     state.aiTyping = false;
-    state.apiError = err.message || "AI Assistant request failed.";
+    state.apiError = err.message || "Room advisor request failed.";
     render();
   }
 }
@@ -334,30 +564,68 @@ function captureCameraFrame() {
 
 /* ---------- Event Delegation & Global UI Wiring ---------- */
 function wireEvents() {
-  const stepperNav = document.getElementById("stepperNav");
-  const panel = document.getElementById("stagePanel");
+  const accordion = document.getElementById("workspaceAccordion");
   const roomInput = document.getElementById("roomPhotoInput");
   const cameraFileInput = document.getElementById("cameraFileInput");
   const navCtaWrap = document.getElementById("navCtaWrap");
   const navCtaTrigger = document.getElementById("navCtaTrigger");
   const navMenuCapture = document.getElementById("navMenuCapture");
   const navMenuUpload = document.getElementById("navMenuUpload");
+  const brandLink = document.querySelector(".brand[data-action='go-stage']");
 
-  if (stepperNav) {
-    stepperNav.addEventListener("click", e => {
-      const btn = e.target.closest("[data-action='go-stage']");
-      if (btn) goToStage(Number(btn.dataset.stage));
+  if (brandLink) {
+    brandLink.addEventListener("click", e => {
+      e.preventDefault();
+      goToStage(0);
     });
   }
 
-  if (panel) {
-    panel.addEventListener("click", e => {
+  const methodStrip = document.getElementById("method");
+  if (methodStrip) {
+    methodStrip.addEventListener("click", e => {
+      const btn = e.target.closest('[data-action="go-stage"]');
+      if (!btn) return;
+      goToStage(Number(btn.dataset.stage));
+    });
+  }
+
+  if (accordion) {
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (roRafId) return;
+        roRafId = requestAnimationFrame(() => {
+          roRafId = 0;
+          syncAccordionWidth();
+          updateScrollFade();
+        });
+      });
+      ro.observe(accordion);
+    }
+    syncAccordionWidth();
+    updateScrollFade();
+
+    accordion.querySelectorAll(".acc-body").forEach(body => {
+      body.addEventListener("scroll", updateScrollFade, { passive: true });
+    });
+
+    accordion.querySelectorAll(".acc-spine").forEach((spineEl, idx) => {
+      spineEl.addEventListener("pointerenter", () => showSpineTooltip(spineEl, idx));
+      spineEl.addEventListener("pointerleave", hideSpineTooltip);
+      spineEl.addEventListener("focusin", () => showSpineTooltip(spineEl, idx));
+      spineEl.addEventListener("focusout", hideSpineTooltip);
+    });
+
+    accordion.addEventListener("click", e => {
       const actionEl = e.target.closest("[data-action]");
       if (!actionEl) return;
       const action = actionEl.dataset.action;
 
       if (action === "go-stage") {
         goToStage(Number(actionEl.dataset.stage));
+      } else if (action === "trigger-upload") {
+        if (roomInput) roomInput.click();
+      } else if (action === "copy-plan") {
+        copyPlanSummary();
       } else if (action === "filter-class") {
         state.classFilter = actionEl.dataset.filter || "all";
         applyBoxVisibility();
@@ -381,6 +649,14 @@ function wireEvents() {
           render();
           syncVerificationAndCalculation();
         }
+      } else if (action === "add-matching-cpus") {
+        if (addMatchingCpusLocal(Number(actionEl.dataset.qty))) {
+          render();
+          syncVerificationAndCalculation();
+        }
+      } else if (action === "dismiss-cpu-hint") {
+        state.cpuHintDismissed = true;
+        render();
       } else if (action === "toggle-rec") {
         if (toggleRecLocal(actionEl.dataset.id, actionEl.dataset.mode)) {
           render();
@@ -402,14 +678,15 @@ function wireEvents() {
       }
     });
 
-    panel.addEventListener("input", e => {
+    accordion.addEventListener("input", e => {
       if (e.target && e.target.id === "forecastSlider") {
         state.forecastYears = Number(e.target.value);
         updateForecastView();
+        updateAccordionUI();
       }
     });
 
-    panel.addEventListener("submit", e => {
+    accordion.addEventListener("submit", e => {
       const form = e.target.closest(".ai-form");
       if (!form) return;
       e.preventDefault();
@@ -421,33 +698,38 @@ function wireEvents() {
       askAiQuestion(val);
     });
 
-    panel.addEventListener("mouseover", e => {
-      if (state.stage !== 0) return;
-      const hoverEl = e.target.closest("[data-hover-id]");
-      setHover(hoverEl ? hoverEl.dataset.hoverId : null);
+    accordion.addEventListener("mouseover", e => {
+      if (state.stage === 1) {
+        const hoverEl = e.target.closest("[data-hover-id]");
+        setHover(hoverEl ? hoverEl.dataset.hoverId : null);
+      } else if (state.stage === 3) {
+        const fpEl = e.target.closest("[data-fp-slot]");
+        setFootprintSlotHover(fpEl ? fpEl.dataset.fpSlot : null);
+      }
     });
 
-    panel.addEventListener("mouseleave", () => {
-      if (state.stage === 0) setHover(null);
+    accordion.addEventListener("mouseleave", () => {
+      if (state.stage === 1) setHover(null);
+      if (state.stage === 3) setFootprintSlotHover(null);
     });
 
-    panel.addEventListener("dragover", e => {
-      const dropZone = e.target.closest("#photoDropZone");
+    accordion.addEventListener("dragover", e => {
+      const dropZone = e.target.closest("[data-drop-zone]");
       if (!dropZone) return;
       e.preventDefault();
       dropZone.classList.add("drag-over");
     });
 
-    panel.addEventListener("dragleave", e => {
-      const dropZone = e.target.closest("#photoDropZone");
+    accordion.addEventListener("dragleave", e => {
+      const dropZone = e.target.closest("[data-drop-zone]");
       if (!dropZone) return;
       if (!dropZone.contains(e.relatedTarget)) {
         dropZone.classList.remove("drag-over");
       }
     });
 
-    panel.addEventListener("drop", e => {
-      const dropZone = e.target.closest("#photoDropZone");
+    accordion.addEventListener("drop", e => {
+      const dropZone = e.target.closest("[data-drop-zone]");
       if (!dropZone) return;
       e.preventDefault();
       dropZone.classList.remove("drag-over");
@@ -455,12 +737,6 @@ function wireEvents() {
       if (files && files[0]) processUploadedFile(files[0]);
     });
   }
-
-  // Static image offline fallback wiring
-  document.querySelectorAll("img[data-fallback]").forEach(img => {
-    img.addEventListener("error", () => handleImgFallback(img));
-    if (img.complete && img.naturalWidth === 0) handleImgFallback(img);
-  });
 
   // Navbar CTA dropdown
   const setNavCtaOpen = open => {
@@ -493,10 +769,37 @@ function wireEvents() {
     }
   });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") setNavCtaOpen(false);
+    if (e.key === "Escape") {
+      setNavCtaOpen(false);
+      hideSpineTooltip();
+      return;
+    }
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (camModalEl && camModalEl.classList.contains("is-open")) return;
+    const tgt = e.target;
+    if (tgt && tgt.closest && tgt.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+    if (e.key >= "1" && e.key <= "5") {
+      e.preventDefault();
+      const idx = Number(e.key) - 1;
+      goToStage(idx);
+      const focusTarget = window.innerWidth <= 960
+        ? document.getElementById(`accSpine${idx}`)
+        : document.getElementById(`panelBody${idx}`);
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && tgt && tgt.closest && tgt.closest(".acc-spine, .acc-body")) {
+      e.preventDefault();
+      const delta = e.key === "ArrowRight" ? 1 : -1;
+      const next = (state.stage + delta + 5) % 5;
+      goToStage(next);
+      const focusTarget = window.innerWidth <= 960
+        ? document.getElementById(`accSpine${next}`)
+        : document.getElementById(`panelBody${next}`);
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+    }
   });
 
-  // File inputs & Hero CTA buttons
+  // File inputs
   if (roomInput) {
     roomInput.addEventListener("change", e => {
       const f = e.target.files && e.target.files[0];
@@ -514,12 +817,6 @@ function wireEvents() {
       e.target.value = "";
     });
   }
-  document.querySelectorAll("[data-upload-btn]").forEach(btn => {
-    btn.addEventListener("click", () => { if (roomInput) roomInput.click(); });
-  });
-  document.querySelectorAll("[data-capture-btn]").forEach(btn => {
-    btn.addEventListener("click", openCameraModal);
-  });
 
   // Camera modal buttons
   const closeCamBtn = document.getElementById("closeCameraBtn");
@@ -536,104 +833,33 @@ function wireEvents() {
     if (e.key === "Escape" && camModalEl && camModalEl.classList.contains("is-open")) closeCameraModal();
   });
 
-  // Smooth anchor navigation for 01 Method & all stage links in navbar
-  document.querySelectorAll("a[href^='#']").forEach(a => {
-    a.addEventListener("click", e => {
-      const href = a.getAttribute("href");
-      const target = href ? document.querySelector(href) : null;
-      if (!target) return;
-      e.preventDefault();
-      if (a.dataset.stage !== undefined) {
-        state.stage = Number(a.dataset.stage);
-        render();
-      } else if (a.classList.contains("nav-link")) {
-        document.querySelectorAll(".nav-link").forEach(link => {
-          link.classList.toggle("is-current", link === a);
-        });
-      }
-      target.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
-      target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    });
-  });
-
-  // Light / Dark Theme Toggle
+  // Light / Dark Theme Toggle (atomic swap prevents transition contrast flash)
   const themeToggle = document.getElementById("themeToggle");
   if (themeToggle) {
     themeToggle.addEventListener("click", () => {
       const root = document.documentElement;
       const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.classList.add("is-theming");
       root.dataset.theme = nextTheme;
       themeToggle.setAttribute("aria-pressed", String(nextTheme === "dark"));
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", nextTheme === "dark" ? "#0B1410" : "#F4F7F5");
+      if (metaTheme) metaTheme.setAttribute("content", nextTheme === "dark" ? "#0B120F" : "#F4F7F5");
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("is-theming")));
     });
-  }
-}
-
-function initScrollMotion() {
-  const reveals = Array.from(document.querySelectorAll(".reveal"));
-  if (typeof IntersectionObserver === "undefined" || reduceMotion) {
-    reveals.forEach(el => el.classList.add("in"));
-  } else {
-    reveals.forEach(el => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 1.05) el.classList.add("in");
-    });
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add("in");
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.05, rootMargin: "0px 0px 24px 0px" });
-    reveals.filter(el => !el.classList.contains("in")).forEach(el => io.observe(el));
-  }
-
-  const steps = Array.from(document.querySelectorAll(".tl-step"));
-  if (typeof IntersectionObserver !== "undefined" && steps.length) {
-    const tl = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) steps.forEach(s => s.classList.toggle("is-active", s === e.target));
-      });
-    }, { rootMargin: "-35% 0px -50% 0px" });
-    steps.forEach(s => tl.observe(s));
   }
 }
 
 async function bootstrap() {
   wireEvents();
-  initScrollMotion();
-  initHeroOverlay(jumpToHumanCheck);
+  initHairlineSpecs().then(ok => { if (ok) syncHairlines(); });
 
   initModelLoader(async () => {
     if (queuedUploadFile) {
       const pending = queuedUploadFile;
       queuedUploadFile = null;
       await processUploadedFile(pending);
-      return;
-    }
-    if (!sampleLoadedFromBackend && !state.customPhotoUrl) {
-      try {
-        const liveSample = await fetchInitialAudit();
-        sampleLoadedFromBackend = true;
-        applyAuditSession(liveSample);
-        state.apiError = null;
-        render();
-      } catch (_) {}
     }
   });
-
-  try {
-    const initialSession = await fetchInitialAudit();
-    sampleLoadedFromBackend = true;
-    applyAuditSession(initialSession);
-  } catch (err) {
-    applyAuditSession(getInitialSampleAudit());
-    // Avoid flashing a scary red error while the Vision Engine loading canvas is booting up
-    if (USE_MOCK_API) {
-      state.apiError = err.message || "Could not load initial sample audit.";
-    }
-  }
 
   render();
 }

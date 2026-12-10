@@ -764,7 +764,7 @@ export function generateMockAiReply(question, context) {
   if (q.includes("most electric") || q.includes("most power") || q.includes("biggest user") || (q.includes("top") && q.includes("item"))) {
     if (!topUse) return "None of the currently confirmed items draw active electricity (0 kgCO₂e/yr).";
     const share = m.yearlyUseKg > 0 ? Math.round((topUse.kg / m.yearlyUseKg) * 100) : 0;
-    const others = powered.slice(1, 3).map(p => `${p.name} (${fmt(p.kg)} kg/yr)`).join(", ");
+    const others = powered.slice(1, 3).map(p => `${p.name} (${fmt(p.kg)} kgCO₂e/yr)`).join(", ");
     return `<strong>${escapeHtml(topUse.name)} (×${topUse.qty})</strong> drive the largest share of electricity at <strong>${fmt(topUse.kg)} kgCO₂e/yr</strong> (${share}% of the room’s ${fmt(m.yearlyUseKg)} kgCO₂e/yr, running ${topUse.watts} W × ${topUse.hoursPerDay} h/day).${others ? ` Next: ${escapeHtml(others)}.` : ""}`;
   }
 
@@ -787,7 +787,7 @@ export function generateMockAiReply(question, context) {
     const potPct = m.yearlyUseKg > 0 ? Math.min(95, Math.round((totalPotential / m.yearlyUseKg) * 100)) : 0;
     const target50 = Math.round(m.yearlyUseKg * 0.5);
     const gap = Math.max(0, target50 - totalPotential);
-    return `Applying all operational & daylight actions below saves <strong>−${fmt(totalPotential)} kgCO₂e/yr (−${potPct}%)</strong>. ${gap > 0 ? `To reach a full 50% cut (${fmt(target50)} kgCO₂e/yr), also trim daily active runtime by ~1–2 hours/day in Step 2 (saving an extra ~${fmt(gap)} kgCO₂e/yr).` : "You already reach or exceed the 50% electricity reduction target with these actions applied!"}`;
+    return `Applying all operational & daylight actions below saves <strong>−${fmt(totalPotential)} kgCO₂e/yr (−${potPct}%)</strong>. ${gap > 0 ? `To reach a full 50% cut (${fmt(target50)} kgCO₂e/yr), also trim daily active runtime by ~1–2 hours/day in Step 2 (saving an extra ~${fmt(gap)} kgCO₂e/yr).` : "You already reach or exceed the 50% electricity reduction target with these actions applied."}`;
   }
 
   const pendingNote = pendingFlag ? " Note: 1 low-confidence item is still pending in Step 2." : "";

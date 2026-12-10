@@ -3,20 +3,19 @@ import { fetchHealth } from "../api.js";
 import { reduceMotion } from "../state.js";
 
 /**
- * Botanical Emerald HTML5 <canvas> Vision Model Loader.
- * Polls GET /api/v1/health until `detector_ready === true`, animating a
- * neural-synapse radar scanner with live micro bounding-box lock-ons in
- * CarbonMind's exact light & dark design tokens.
+ * Architectural Optical Viewfinder Calibration Loader.
+ * Polls GET /api/v1/health until `detector_ready === true`, drawing a calm
+ * survey reticle frame whose perimeter fills cleanly with model load progress.
  */
 
 const EXPECTED_LOAD_SEC = 62;
 const POLL_INTERVAL_MS = 2000;
 
 const LOADING_PHASES = [
-  { maxSec: 10, title: "Connecting to Vision Engine", sub: "Starting FastAPI server & checking TensorFlow runtime…" },
-  { maxSec: 28, title: "Loading 3-Model Fusion Team", sub: "Restoring YOLO26m-Custom + MobileViT + NanoDet weights (51.3M params)…" },
-  { maxSec: 48, title: "Compiling Detection Graph", sub: "Binding 99-class room & lab catalog with post-NMS deduplication…" },
-  { maxSec: 999, title: "Finalizing Vision Pipeline", sub: "Almost ready — preparing 640×640 single-photo inference…" }
+  { maxSec: 10, title: "Connecting to vision engine", sub: "Starting FastAPI server and checking TensorFlow runtime" },
+  { maxSec: 28, title: "Loading 3-model fusion weights", sub: "Restoring YOLO26m-Custom, MobileViT, and NanoDet weights" },
+  { maxSec: 48, title: "Preparing detection catalog", sub: "Binding 99-class room equipment catalog and deduplication" },
+  { maxSec: 999, title: "Finalizing vision pipeline", sub: "Preparing 640×640 single-photo room inference" }
 ];
 
 let rafId = null;
@@ -28,6 +27,7 @@ let isDismissed = false;
 let isModelReady = USE_MOCK_API;
 let onReadyCallback = null;
 let lastHealth = null;
+let currentProgress = 0.12;
 
 function formatClock(sec) {
   const s = Math.max(0, Math.floor(sec));
@@ -37,33 +37,21 @@ function formatClock(sec) {
 }
 
 function readThemePalette() {
+  const cs = getComputedStyle(document.documentElement);
   const isDark = document.documentElement.dataset.theme === "dark";
-  return isDark
-    ? {
-        primary: "52, 211, 153",      // #34D399 emerald-bright
-        secondary: "96, 165, 250",    // #60A5FA build-bar blue
-        amber: "251, 191, 36",        // #FBBF24 warn-stroke
-        ring: "235, 243, 238",        // --on-inverse
-        core: "#34D399",
-        labelBg: "rgba(11, 20, 16, 0.86)",
-        labelText: "#34D399"
-      }
-    : {
-        primary: "11, 107, 79",       // #0B6B4F Botanical Emerald
-        secondary: "30, 64, 175",     // #1E40AF build indigo
-        amber: "217, 119, 6",         // warm amber
-        ring: "16, 32, 24",           // --ink
-        core: "#0B6B4F",
-        labelBg: "rgba(255, 255, 255, 0.92)",
-        labelText: "#0B6B4F"
-      };
+  const pick = (name, fallback) => (cs.getPropertyValue(name) || "").trim() || fallback;
+  return {
+    primary: pick("--primary", isDark ? "currentColor" : "currentColor"),
+    line: pick("--line-strong", "currentColor"),
+    lineMuted: pick("--line", "currentColor")
+  };
 }
 
 function createCanvasAnimator(canvas) {
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { start() {}, stop() {} };
+  if (!ctx) return { start() {}, stop() {}, draw() {} };
 
-  const size = 232;
+  const size = 160;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = size * dpr;
   canvas.height = size * dpr;
@@ -71,232 +59,91 @@ function createCanvasAnimator(canvas) {
   canvas.style.height = `${size}px`;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const cx = size / 2;
-  const cy = size / 2;
-  const maxR = 96;
-  const nodeCount = 22;
-  const linkDist = 62;
+  let displayedProgress = currentProgress;
 
-  const nodes = Array.from({ length: nodeCount }, (_, idx) => {
-    const angle = (idx / nodeCount) * Math.PI * 2 + Math.random() * 0.4;
-    const dist = 20 + Math.random() * (maxR - 28);
-    return {
-      x: cx + Math.cos(angle) * dist,
-      y: cy + Math.sin(angle) * dist,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: 1.8 + Math.random() * 1.9,
-      lock: 0,
-      conf: (0.78 + Math.random() * 0.19).toFixed(2),
-      kind: idx % 3 // 0: YOLO26m, 1: MobileViT, 2: NanoDet
-    };
-  });
-
-  let sweepAngle = -Math.PI / 2;
-  let pulseT = 0;
-
-  function drawCornerBox(x, y, halfW, halfH, alpha, colorRgb, conf, pal) {
-    const br = 5;
-    ctx.save();
-    ctx.strokeStyle = `rgba(${colorRgb}, ${alpha.toFixed(2)})`;
-    ctx.lineWidth = 1.5;
-
-    // 4 crisp object-detection corner brackets
-    const corners = [
-      [x - halfW, y - halfH, 1, 1],
-      [x + halfW, y - halfH, -1, 1],
-      [x - halfW, y + halfH, 1, -1],
-      [x + halfW, y + halfH, -1, -1]
-    ];
-    for (const [bx, by, dx, dy] of corners) {
-      ctx.beginPath();
-      ctx.moveTo(bx + dx * br, by);
-      ctx.lineTo(bx, by);
-      ctx.lineTo(bx, by + dy * br);
-      ctx.stroke();
-    }
-
-    if (alpha > 0.48) {
-      ctx.font = '600 8.5px "JetBrains Mono", monospace';
-      const label = conf;
-      const tw = ctx.measureText(label).width;
-      const lx = x - halfW;
-      const ly = y - halfH - 12;
-      ctx.fillStyle = pal.labelBg;
-      ctx.globalAlpha = Math.min(1, alpha * 1.15);
-      ctx.fillRect(lx - 1, ly, tw + 6, 11);
-      ctx.fillStyle = pal.labelText;
-      ctx.fillText(label, lx + 2, ly + 8.5);
-    }
-    ctx.restore();
-  }
-
-  function renderFrame(animateStep = true) {
+  function drawFrame(target) {
     const pal = readThemePalette();
     ctx.clearRect(0, 0, size, size);
 
-    // 1. Subtle ambient radial field
-    const bgGrad = ctx.createRadialGradient(cx, cy, 8, cx, cy, maxR + 12);
-    bgGrad.addColorStop(0, `rgba(${pal.primary}, 0.14)`);
-    bgGrad.addColorStop(0.65, `rgba(${pal.primary}, 0.04)`);
-    bgGrad.addColorStop(1, `rgba(${pal.primary}, 0)`);
-    ctx.fillStyle = bgGrad;
+    const pad = 20;
+    const box = size - pad * 2;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // Outer optical survey frame
+    ctx.strokeStyle = pal.lineMuted;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad, pad, box, box);
+
+    // Subtle center calibration crosshairs
+    ctx.strokeStyle = pal.line;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(cx, cy, maxR + 12, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx - 10, cy);
+    ctx.lineTo(cx + 10, cy);
+    ctx.moveTo(cx, cy - 10);
+    ctx.lineTo(cx, cy + 10);
+    ctx.stroke();
 
-    // 2. Concentric precision calibration rings + crosshairs
-    [34, 66, maxR].forEach((r, idx) => {
+    // 4 L-shaped survey corner reticles
+    const arm = 14;
+    const corners = [
+      [pad, pad, 1, 1],
+      [pad + box, pad, -1, 1],
+      [pad, pad + box, 1, -1],
+      [pad + box, pad + box, -1, -1]
+    ];
+    ctx.strokeStyle = pal.primary;
+    ctx.lineWidth = 1.75;
+    for (const [bx, by, dx, dy] of corners) {
       ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${pal.ring}, ${idx === 2 ? 0.16 : 0.08})`;
-      ctx.lineWidth = idx === 2 ? 1.2 : 1;
-      if (idx === 1) ctx.setLineDash([3, 5]);
-      else ctx.setLineDash([]);
-      ctx.stroke();
-    });
-    ctx.setLineDash([]);
-
-    // Degree tick marks around outer ring
-    for (let t = 0; t < 24; t++) {
-      const a = (t / 24) * Math.PI * 2;
-      const inner = t % 6 === 0 ? maxR - 6 : maxR - 3;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
-      ctx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
-      ctx.strokeStyle = `rgba(${pal.primary}, ${t % 6 === 0 ? 0.42 : 0.16})`;
-      ctx.lineWidth = t % 6 === 0 ? 1.4 : 1;
+      ctx.moveTo(bx + dx * arm, by);
+      ctx.lineTo(bx, by);
+      ctx.lineTo(bx, by + dy * arm);
       ctx.stroke();
     }
 
-    // 3. Expanding heartbeat ping ring
-    const pingR = 14 + ((pulseT * 0.45) % 1) * (maxR - 14);
-    const pingAlpha = (1 - ((pulseT * 0.45) % 1)) * 0.24;
+    // Calibrated arc showing load progress
+    const r = 42;
     ctx.beginPath();
-    ctx.arc(cx, cy, pingR, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(${pal.primary}, ${pingAlpha.toFixed(3)})`;
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.lineMuted;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // 4. Radar sweep cone + leading beam
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(sweepAngle);
-
-    const coneGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, maxR);
-    coneGrad.addColorStop(0, `rgba(${pal.primary}, 0.06)`);
-    coneGrad.addColorStop(0.75, `rgba(${pal.primary}, 0.20)`);
-    coneGrad.addColorStop(1, `rgba(${pal.primary}, 0.03)`);
-
+    const start = -Math.PI / 2;
+    const end = start + Math.max(0.06, Math.min(1, target)) * Math.PI * 2;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, maxR, -0.58, 0, false);
-    ctx.closePath();
-    ctx.fillStyle = coneGrad;
-    ctx.fill();
-
-    // Sharp leading scanner edge
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(maxR, 0);
-    ctx.strokeStyle = `rgba(${pal.primary}, 0.72)`;
-    ctx.lineWidth = 1.6;
+    ctx.arc(cx, cy, r, start, end);
+    ctx.strokeStyle = pal.primary;
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.restore();
+  }
 
-    // 5. Update & draw neural nodes + synapses + micro bounding boxes
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      if (animateStep) {
-        n.x += n.vx;
-        n.y += n.vy;
-        const dx = n.x - cx;
-        const dy = n.y - cy;
-        const d = Math.hypot(dx, dy);
-        if (d > maxR - 12) {
-          const nx = dx / d;
-          const ny = dy / d;
-          n.vx -= nx * 0.08;
-          n.vy -= ny * 0.08;
-        }
-        // Trigger detection lock-on when radar beam sweeps over node
-        const nodeAngle = Math.atan2(n.y - cy, n.x - cx);
-        let diff = (sweepAngle - nodeAngle) % (Math.PI * 2);
-        if (diff < -Math.PI) diff += Math.PI * 2;
-        if (diff > Math.PI) diff -= Math.PI * 2;
-        if (Math.abs(diff) < 0.09 && i % 4 === 0) {
-          n.lock = 1.0;
-        } else {
-          n.lock = Math.max(0, n.lock - 0.015);
-        }
-      }
-    }
-
-    // Synaptic connections
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i];
-        const b = nodes[j];
-        const dist = Math.hypot(a.x - b.x, a.y - b.y);
-        if (dist < linkDist) {
-          const boost = Math.max(a.lock, b.lock) * 0.25;
-          const alpha = (1 - dist / linkDist) * 0.24 + boost;
-          const rgb = (a.kind === 1 || b.kind === 1) ? pal.secondary : pal.primary;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(${rgb}, ${Math.min(0.65, alpha).toFixed(3)})`;
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
-        }
-      }
-    }
-
-    // Nodes + locked detection boxes
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      const rgb = n.kind === 1 ? pal.secondary : pal.primary;
-      const alpha = 0.42 + n.lock * 0.55;
-
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r + n.lock * 1.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-      ctx.fill();
-
-      if (n.lock > 0.14) {
-        drawCornerBox(n.x, n.y, 12, 10, n.lock * 0.9, rgb, n.conf, pal);
-      }
-    }
-
-    // 6. Center vision core emblem
-    const corePulse = 1 + Math.sin(pulseT * 4) * 0.08;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 11 * corePulse, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${pal.primary}, 0.16)`;
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
-    ctx.fillStyle = pal.core;
-    ctx.fill();
-
-    if (animateStep) {
-      sweepAngle = (sweepAngle + 0.026) % (Math.PI * 2);
-      pulseT += 0.016;
-      rafId = requestAnimationFrame(() => renderFrame(true));
+  function tick() {
+    displayedProgress += (currentProgress - displayedProgress) * 0.14;
+    drawFrame(displayedProgress);
+    if (isOverlayOpen && !reduceMotion && Math.abs(currentProgress - displayedProgress) > 0.002) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = null;
     }
   }
 
   return {
     start() {
-      if (rafId) cancelAnimationFrame(rafId);
       if (reduceMotion) {
-        nodes[0].lock = 0.85;
-        nodes[4].lock = 0.72;
-        renderFrame(false);
-      } else {
-        rafId = requestAnimationFrame(() => renderFrame(true));
+        drawFrame(currentProgress);
+        return;
       }
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    },
+    draw() {
+      if (reduceMotion) {
+        drawFrame(currentProgress);
+        return;
+      }
+      if (!rafId) rafId = requestAnimationFrame(tick);
     },
     stop() {
       if (rafId) {
@@ -328,6 +175,16 @@ function getEls() {
   };
 }
 
+function setProgressScale(pct) {
+  const els = getEls();
+  const ratio = Math.max(0.06, Math.min(1, pct / 100));
+  currentProgress = ratio;
+  if (els.progressFill) {
+    els.progressFill.style.transform = `scaleX(${ratio.toFixed(3)})`;
+  }
+  if (animator && isOverlayOpen) animator.draw();
+}
+
 function updateUI(health = null, unreachable = false) {
   const els = getEls();
   if (!els.overlay) return;
@@ -339,24 +196,24 @@ function updateUI(health = null, unreachable = false) {
   if (els.elapsedEl) els.elapsedEl.textContent = formatClock(elapsedSec);
 
   if (health && health.detector_ready) {
-    if (els.kicker) els.kicker.textContent = "Vision Engine · Ready";
-    if (els.title) els.title.textContent = "CarbonMind Vision Ready";
-    if (els.subtitle) els.subtitle.textContent = "3-Model Fusion SavedModel & 99-class catalog active.";
-    if (els.progressFill) els.progressFill.style.width = "100%";
+    if (els.kicker) els.kicker.textContent = "Vision engine · ready";
+    if (els.title) els.title.textContent = "Detection model ready";
+    if (els.subtitle) els.subtitle.textContent = "3-model fusion weights and 99-class catalog active";
+    setProgressScale(100);
     if (els.chipModel) {
       els.chipModel.dataset.state = "ready";
-      els.chipModel.textContent = "Fusion Model · Ready";
+      els.chipModel.textContent = "Fusion weights · ready";
     }
     if (els.chipCatalog) {
       els.chipCatalog.dataset.state = "ready";
-      els.chipCatalog.textContent = `${health.known_classes_count || 99} Classes · Loaded`;
+      els.chipCatalog.textContent = `${health.known_classes_count || 99} classes · loaded`;
     }
     if (els.chipLlm) {
       els.chipLlm.dataset.state = health.llm_live ? "ready" : "neutral";
-      els.chipLlm.textContent = health.llm_live ? `Gemini 3 Flash · Live` : "AI Assistant · Local mode";
+      els.chipLlm.textContent = health.llm_live ? "Room advisor · live" : "Room advisor · local";
     }
     if (els.errorBox) els.errorBox.hidden = true;
-    if (els.miniText) els.miniText.textContent = "Vision model ready";
+    if (els.miniText) els.miniText.textContent = "Detection model ready";
     if (els.miniPill) els.miniPill.dataset.state = "ready";
     return;
   }
@@ -364,55 +221,53 @@ function updateUI(health = null, unreachable = false) {
   // Degraded error (model failed to load — not just loading)
   if (health && health.status === "degraded" && !health.detector_loading) {
     const errText = health.detector_details?.error || "Model could not load in the current Python environment.";
-    if (els.kicker) els.kicker.textContent = "Vision Engine · Attention Needed";
+    if (els.kicker) els.kicker.textContent = "Vision engine · error";
     if (els.title) els.title.textContent = "Model could not load";
-    if (els.subtitle) els.subtitle.textContent = "Check that uvicorn is running inside your tf_cpu environment.";
+    if (els.subtitle) els.subtitle.textContent = "Verify uvicorn is running inside your tf_cpu environment";
     if (els.errorBox) {
       els.errorBox.textContent = errText;
       els.errorBox.hidden = false;
     }
     if (els.chipModel) {
       els.chipModel.dataset.state = "error";
-      els.chipModel.textContent = "Fusion Model · Error";
+      els.chipModel.textContent = "Fusion weights · error";
     }
-    if (els.miniText) els.miniText.textContent = "Model load error — click for details";
+    if (els.miniText) els.miniText.textContent = "Model load error · details";
     return;
   }
 
-  // Loading / connecting progress
   const phase = unreachable
     ? LOADING_PHASES[0]
     : (LOADING_PHASES.find(p => elapsedSec <= p.maxSec) || LOADING_PHASES[LOADING_PHASES.length - 1]);
 
-  // Smooth asymptotic curve approaching 94% until server reports ready
   const pct = unreachable
     ? Math.min(28, 8 + elapsedSec * 1.4)
     : Math.min(94, 14 + (1 - Math.exp(-elapsedSec / (EXPECTED_LOAD_SEC * 0.55))) * 80);
 
-  if (els.kicker) els.kicker.textContent = unreachable ? "Vision Engine · Connecting" : "Vision Engine · Loading Model";
+  if (els.kicker) els.kicker.textContent = unreachable ? "Vision engine · connecting" : "Vision engine · loading";
   if (els.title) els.title.textContent = phase.title;
   if (els.subtitle) els.subtitle.textContent = phase.sub;
-  if (els.progressFill) els.progressFill.style.width = `${pct.toFixed(1)}%`;
+  setProgressScale(pct);
   if (els.errorBox) els.errorBox.hidden = true;
 
   if (els.chipModel) {
     els.chipModel.dataset.state = "loading";
-    els.chipModel.textContent = unreachable ? "Server · Waiting…" : "Fusion Model · Loading…";
+    els.chipModel.textContent = unreachable ? "Server · waiting" : "Fusion weights · loading";
   }
   if (els.chipCatalog) {
     els.chipCatalog.dataset.state = health ? "ready" : "loading";
     els.chipCatalog.textContent = health
-      ? `${health.known_classes_count || 99} Classes · Ready`
-      : "99-Class Catalog · Pending";
+      ? `${health.known_classes_count || 99} classes · ready`
+      : "99-class catalog · pending";
   }
   if (els.chipLlm) {
     els.chipLlm.dataset.state = health ? (health.llm_live ? "ready" : "neutral") : "loading";
     els.chipLlm.textContent = health
-      ? (health.llm_live ? "Gemini 3 Flash · Live" : "AI Assistant · Local mode")
-      : "Gemini 3 Flash · Checking…";
+      ? (health.llm_live ? "Room advisor · live" : "Room advisor · local")
+      : "Room advisor · checking";
   }
   if (els.miniText) {
-    els.miniText.textContent = `Loading CV model · ${formatClock(elapsedSec)}`;
+    els.miniText.textContent = `Loading detection model · ${formatClock(elapsedSec)}`;
   }
 }
 
@@ -465,7 +320,6 @@ async function pollOnce() {
       if (typeof onReadyCallback === "function") {
         onReadyCallback(health);
       }
-      // Show crisp "Ready!" beat briefly before fading out
       setTimeout(() => {
         hideOverlay(false);
         const { miniPill } = getEls();

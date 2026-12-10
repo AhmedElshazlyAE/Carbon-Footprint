@@ -20,16 +20,19 @@ export const ICON_PATHS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
   refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
-  alert: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>'
+  alert: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>'
 };
 
-export function icon(name, size = 20, sw = 1.85) {
+export function icon(name, size = 16, sw = 1.5) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name] || ICON_PATHS.leaf}</svg>`;
 }
 
 export function buildOfflineSvgUri(kind) {
   const svg = kind === "hero"
-    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600"><rect width="480" height="600" fill="#11261D"/><rect y="390" width="480" height="210" fill="#0B1913"/><rect x="48" y="34" width="190" height="36" rx="6" fill="#DCE8E2"/><rect x="64" y="46" width="158" height="8" rx="2" fill="#2A4D3C"/><g fill="#1B3A2C" stroke="#22C58B" stroke-width="1.5"><rect x="70" y="250" width="120" height="90" rx="4"/><rect x="210" y="250" width="120" height="90" rx="4"/><rect x="350" y="250" width="100" height="90" rx="4"/></g><g fill="#0A1812"><rect x="92" y="268" width="76" height="50" rx="3"/><rect x="232" y="268" width="76" height="50" rx="3"/><rect x="368" y="268" width="68" height="50" rx="3"/></g><rect x="34" y="346" width="430" height="24" rx="4" fill="#5A7466"/><rect x="58" y="370" width="12" height="52" fill="#3F5A4C"/><rect x="430" y="370" width="12" height="52" fill="#3F5A4C"/><rect x="14" y="262" width="44" height="50" rx="3" fill="#2A2418" stroke="#A8761A" stroke-width="1.5"/></svg>`
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#F4F7F5"/><rect x="1040" y="90" width="440" height="540" rx="8" fill="#E3EAE5"/><rect x="1080" y="130" width="170" height="440" fill="#D5E0D9"/><rect x="1270" y="130" width="170" height="440" fill="#D5E0D9"/><rect x="940" y="520" width="520" height="24" rx="4" fill="#B6C3BC"/><rect x="980" y="544" width="16" height="196" fill="#8A9991"/><rect x="1400" y="544" width="16" height="196" fill="#8A9991"/><rect x="1060" y="360" width="170" height="112" rx="4" fill="#1C2822"/><rect x="1250" y="360" width="170" height="112" rx="4" fill="#1C2822"/><rect x="1138" y="472" width="14" height="48" fill="#495750"/><rect x="1328" y="472" width="14" height="48" fill="#495750"/></svg>`
     : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220"><rect width="400" height="220" fill="#E3ECE7"/><rect width="400" height="44" fill="#F4F7F5"/><rect y="128" width="400" height="92" fill="#CFDDD5"/><rect x="10" y="48" width="28" height="76" fill="#8C5A3B"/><g fill="#6B7280"><rect x="20" y="136" width="122" height="72" rx="2"/><rect x="104" y="120" width="90" height="52" rx="2"/><rect x="242" y="162" width="154" height="56" rx="2"/><rect x="274" y="132" width="114" height="38" rx="2"/></g><g fill="#1E293B"><rect x="29.5" y="110" width="28" height="26" rx="2"/><rect x="76" y="117" width="33" height="31" rx="2"/><rect x="108" y="101" width="22" height="19" rx="2"/><rect x="150" y="104.5" width="26" height="18.5" rx="2"/><rect x="186" y="100" width="20" height="16" rx="2"/><rect x="258" y="141" width="55" height="35" rx="2"/><rect x="287" y="115.5" width="32" height="23.5" rx="2"/><rect x="353" y="120" width="38" height="25" rx="2"/><rect x="372" y="154" width="28" height="30" rx="2"/></g></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }

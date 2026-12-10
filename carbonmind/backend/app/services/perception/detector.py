@@ -399,8 +399,8 @@ class MockDetector(BaseDetector):
             RawDetection(3, "ac", 0.93, w * 0.12, h * 0.10, w * 0.22, h * 0.14),
             RawDetection(7, "chair", 0.90, w * 0.65, h * 0.52, w * 0.16, h * 0.34),
             RawDetection(8, "desk", 0.88, w * 0.10, h * 0.60, w * 0.50, h * 0.28),
-            # Low-confidence item routed to Block 3 Human Check (< 0.70)
-            RawDetection(0, "monitor", 0.62, w * 0.72, h * 0.36, w * 0.11, h * 0.16),
+            # Low-confidence item routed to Block 3 Human Check (< flag_threshold)
+            RawDetection(0, "monitor", 0.56, w * 0.72, h * 0.36, w * 0.11, h * 0.16),
         ]
 
 

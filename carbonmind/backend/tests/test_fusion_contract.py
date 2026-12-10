@@ -12,33 +12,34 @@ def test_exact_d1_99_class_map_loads_completely() -> None:
     catalog = EquipmentCatalog(settings)
 
     assert catalog.class_map_loaded is True
-    assert len(catalog.class_id_map) == 99
-    assert set(catalog.class_id_map.keys()) == set(range(99))
+    assert len(catalog.class_id_map) == 91
+    assert set(catalog.class_id_map.keys()) == set(range(91))
     assert catalog.class_map_meta.get("box_format") == "yxyx"
     assert catalog.class_map_meta.get("box_coord_scale") == "normalized"
+    assert catalog.is_ignored_label("person") is True
 
-    # Spot-check canonical IT/HVAC/room classes from the D1 99-class PDF
+    # Spot-check canonical IT/HVAC/room classes from the unified v2 91-class taxonomy
     expected_canonical = {
         0: "ac",              # air_conditioner
-        8: "phone",           # cell_phone
-        9: "chair",           # chair
-        10: "monitor",        # computer_monitor
-        12: "power_supply",   # dc_power_supply
-        14: "cpu",            # desktop_tower
-        15: "smartboard",     # digital_board
-        23: "keyboard",       # keyboard
+        7: "phone",           # cell_phone
+        8: "chair",           # chair
+        9: "monitor",         # computer_monitor
+        11: "power_supply",   # dc_power_supply
+        13: "cpu",            # desktop_tower
+        14: "smartboard",     # digital_board
+        20: "keyboard",       # keyboard
         24: "laptop",         # laptop
         26: "ceiling_light",  # light_fixture
         61: "mouse",          # mouse
-        77: "projector",      # projector
+        73: "projector",      # projector
     }
     for cid, canonical_key in expected_canonical.items():
         raw_label = catalog.label_for_class_id(cid)
         spec = catalog.resolve_spec(raw_label)
         assert spec.class_key == canonical_key, f"ID {cid} ({raw_label}) mapped to {spec.class_key}"
 
-    # Verify ALL 99 classes have explicit reference specs (no generic fallback left behind)
-    for cid in range(99):
+    # Verify ALL 90 equipment classes (0..89) have explicit reference specs (90 is `person` sink)
+    for cid in range(90):
         raw_label = catalog.label_for_class_id(cid)
         spec = catalog.resolve_spec(raw_label)
         assert not spec.source.startswith("Dynamic Default"), f"Missing explicit spec for ID {cid}: {raw_label}"
