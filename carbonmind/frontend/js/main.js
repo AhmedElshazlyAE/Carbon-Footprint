@@ -13,6 +13,7 @@ import {
   animateNumbers,
   applyAuditSession,
   buildPlanSummaryText,
+  confirmAllFlaggedLocal,
   confirmFlaggedLocal,
   countPendingFlags,
   escapeHtml,
@@ -22,6 +23,7 @@ import {
   hasPendingFlag,
   photoUrl,
   reduceMotion,
+  rejectAllFlaggedLocal,
   rejectFlaggedLocal,
   serializeSelectedActions,
   serializeVerifiedItems,
@@ -39,6 +41,7 @@ import { renderStageCalculate } from "./components/stageCalculate.js";
 import { renderStageVerify } from "./components/stageVerify.js";
 import { initModelLoader, isBackendModelReady, reopenModelLoader } from "./components/modelLoader.js";
 import { initHairlineSpecs, mountHairlineFigure } from "./hairline/host.js";
+import { initBgHairlineMesh } from "./hairline/bgMesh.js?v=mesh3";
 
 const hlFigures = { daylight: null };
 
@@ -639,6 +642,16 @@ function wireEvents() {
           render();
           syncVerificationAndCalculation();
         }
+      } else if (action === "confirm-all-flagged") {
+        if (confirmAllFlaggedLocal()) {
+          render();
+          syncVerificationAndCalculation();
+        }
+      } else if (action === "reject-all-flagged") {
+        if (rejectAllFlaggedLocal()) {
+          render();
+          syncVerificationAndCalculation();
+        }
       } else if (action === "undo-flag") {
         if (undoFlaggedLocal(actionEl.dataset.id)) {
           render();
@@ -850,6 +863,7 @@ function wireEvents() {
 }
 
 async function bootstrap() {
+  initBgHairlineMesh(document.getElementById("bgHairlineMesh"));
   wireEvents();
   initHairlineSpecs().then(ok => { if (ok) syncHairlines(); });
 

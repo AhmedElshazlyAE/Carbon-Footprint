@@ -453,6 +453,26 @@ export function rejectFlaggedLocal(id) {
   return true;
 }
 
+export function confirmAllFlaggedLocal() {
+  const pending = getFlaggedItems().filter(it => it.flagStatus === "pending");
+  if (!pending.length) return false;
+  let changed = false;
+  pending.forEach(it => {
+    if (confirmFlaggedLocal(it.id)) changed = true;
+  });
+  return changed;
+}
+
+export function rejectAllFlaggedLocal() {
+  const pending = getFlaggedItems().filter(it => it.flagStatus === "pending");
+  if (!pending.length) return false;
+  let changed = false;
+  pending.forEach(it => {
+    if (rejectFlaggedLocal(it.id)) changed = true;
+  });
+  return changed;
+}
+
 export function undoFlaggedLocal(id) {
   const item = state.items.find(it => it.id === id);
   if (!item) return false;

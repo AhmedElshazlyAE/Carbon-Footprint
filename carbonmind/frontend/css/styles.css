@@ -32,6 +32,16 @@ body {
   transition: none !important;
   animation: none !important;
 }
+
+.bg-mesh-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
 ::selection { background: var(--accent-soft); color: var(--ink); }
 img { max-width: 100%; display: block; }
 h1, h2, h3, h4, p, figure, blockquote, ol, ul, dl, dd { margin: 0; }
@@ -189,9 +199,9 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
    ===================================================================== */
 .navbar {
   position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
   border-bottom: var(--hair);
 }
 .nav-inner {
@@ -208,7 +218,10 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 .nav-ledger {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 6px 12px; border-radius: var(--r-sm);
-  background: var(--surf); border: var(--hair-strong);
+  background: color-mix(in srgb, var(--surf) 46%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border: var(--hair-strong);
   font-size: var(--fs-xs); color: var(--ink-2); white-space: nowrap;
   box-shadow: var(--shadow); min-width: 0;
 }
@@ -219,6 +232,30 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 .nl-dot { color: var(--mute); }
 
 .nav-actions { display: flex; align-items: center; gap: var(--s-1); flex-shrink: 0; }
+.navbar .btn-nav {
+  background: color-mix(in srgb, var(--primary) 13%, color-mix(in srgb, var(--surf) 40%, transparent));
+  border-color: color-mix(in srgb, var(--primary) 38%, transparent);
+  color: var(--primary);
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+}
+.navbar .btn-nav:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 22%, color-mix(in srgb, var(--surf) 54%, transparent));
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.navbar .icon-btn {
+  background: color-mix(in srgb, var(--surf) 38%, transparent);
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+}
+.navbar .icon-btn:hover {
+  background: color-mix(in srgb, var(--surf) 64%, transparent);
+  border-color: var(--primary);
+  color: var(--primary);
+}
 .cta-menu-wrap { position: relative; }
 .cta-chevron { transition: transform var(--dur-1) var(--ease); }
 .cta-menu-wrap.is-open .cta-chevron { transform: rotate(180deg); }
@@ -244,7 +281,7 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 /* =====================================================================
    5-PANEL HORIZONTAL FLEXBOX ACCORDION WORKSPACE
    ===================================================================== */
-.workspace-main { padding-block: var(--s-15) var(--s-2); }
+.workspace-main { position: relative; z-index: 1; padding-block: var(--s-15) var(--s-2); }
 
 .accordion {
   position: relative;
@@ -254,10 +291,12 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
   width: 100%;
   height: clamp(610px, calc(100vh - var(--nav-h) - 188px), 700px);
   scroll-margin-top: calc(var(--nav-h) + var(--s-2));
-  background: var(--surf);
+  background: color-mix(in srgb, var(--surf) 34%, transparent);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
   border: var(--hair-strong);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-float);
 }
 
 .acc-panel {
@@ -277,8 +316,11 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 .acc-panel.is-active {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--surf);
+  background: color-mix(in srgb, var(--surf) 92%, transparent);
   color: var(--ink);
+}
+.acc-panel[data-panel="0"].is-active {
+  background: transparent;
 }
 .acc-panel:not(.is-active):hover,
 .acc-panel:not(.is-active):has(.acc-spine:focus-visible) {
@@ -344,8 +386,8 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
   background-position: 54% 55%;
 }
 .spine-bg-02 {
-  background-image: url("../assets/tabs/tab-02-detect.jpg");
-  background-position: 58% 52%;
+  background-image: url("../assets/tabs/tab-02-detect.jpg?v=3");
+  background-position: 54% 52%;
 }
 .spine-bg-03 {
   background-image: url("../assets/tabs/tab-03-verify.jpg");
@@ -554,11 +596,16 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 }
 
 /* =====================================================================
-   PANEL 01: START (Full-Tab Hero Scene + Upload Dropzone)
+   PANEL 01: START (Full-Bleed Hero Scene + Upload Dropzone)
    ===================================================================== */
+.acc-panel[data-panel="0"].is-active .acc-body {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
 .acc-panel[data-panel="0"] .acc-body-inner {
+  width: 100%;
   height: 100%;
-  padding: var(--s-25);
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -569,14 +616,14 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
   flex: 1;
   height: 100%;
   min-height: 0;
-  border-radius: var(--r-md);
+  border-radius: 0;
   overflow: hidden;
-  border: var(--hair);
-  background: var(--bg);
+  border: 0;
+  background: transparent;
   color: var(--ink);
   display: flex;
   align-items: center;
-  padding: var(--s-5) var(--s-4);
+  padding: var(--s-6) var(--s-6);
 }
 .start-backdrop {
   position: absolute;
@@ -588,42 +635,51 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 86% 52%;
+  object-position: 82% 52%;
+  opacity: 0.86;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.22) 38%, rgba(0, 0, 0, 0.86) 72%, rgba(0, 0, 0, 0.96) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.04) 0%, rgba(0, 0, 0, 0.22) 38%, rgba(0, 0, 0, 0.86) 72%, rgba(0, 0, 0, 0.96) 100%);
 }
 .start-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 94%, transparent) 46%, color-mix(in srgb, var(--bg) 32%, transparent) 78%, transparent 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, transparent 20%, transparent 75%, var(--bg) 100%);
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 52%, transparent) 0%, color-mix(in srgb, var(--bg) 40%, transparent) 44%, color-mix(in srgb, var(--bg) 12%, transparent) 74%, transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 16%, transparent) 0%, transparent 18%, transparent 80%, color-mix(in srgb, var(--bg) 38%, transparent) 100%);
 }
-[data-theme="dark"] .start-backdrop img { opacity: 0.34; filter: saturate(0.75) contrast(1.05); }
+[data-theme="dark"] .start-backdrop img {
+  opacity: 0.42;
+  filter: saturate(0.78) contrast(1.06);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.30) 42%, rgba(0, 0, 0, 0.88) 76%, rgba(0, 0, 0, 0.96) 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.30) 42%, rgba(0, 0, 0, 0.88) 76%, rgba(0, 0, 0, 0.96) 100%);
+}
 [data-theme="dark"] .start-backdrop::after {
   background:
-    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 95%, transparent) 48%, color-mix(in srgb, var(--bg) 56%, transparent) 80%, color-mix(in srgb, var(--bg) 28%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 24%, transparent 74%, var(--bg) 100%);
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 56%, transparent) 0%, color-mix(in srgb, var(--bg) 44%, transparent) 46%, color-mix(in srgb, var(--bg) 18%, transparent) 78%, transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 24%, transparent) 0%, transparent 20%, transparent 78%, color-mix(in srgb, var(--bg) 44%, transparent) 100%);
 }
 
 .start-copy {
   position: relative;
   z-index: 1;
-  max-width: 620px;
+  max-width: 640px;
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
+  gap: var(--s-25);
 }
-.start-copy h1 { max-width: 16ch; font-size: clamp(2.1rem, 3.6vw, 3.25rem); }
+.start-copy h1 { max-width: 15.5ch; font-size: clamp(2.35rem, 3.85vw, 3.5rem); }
 .start-copy .lead { max-width: 46ch; }
 
 .start-dropzone {
   position: relative;
   margin-top: var(--s-05);
-  padding: var(--s-2);
+  padding: var(--s-25);
   border-radius: var(--r-md);
   border: 1px dashed var(--line-strong);
-  background: color-mix(in srgb, var(--surf) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--surf) 72%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -658,7 +714,9 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
   padding: 8px 12px;
   border-radius: var(--r-sm);
   border: var(--hair-strong);
-  background: var(--surf);
+  background: color-mix(in srgb, var(--surf) 76%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   color: var(--ink);
   cursor: pointer;
   display: flex;
@@ -857,9 +915,11 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
    PANEL 03: HUMAN CHECK
    ===================================================================== */
 .verify-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.verify-scroll-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.verify-scroll-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.verify-scroll-title { display: inline-flex; align-items: baseline; gap: 8px; }
 .verify-scroll-head .summary-heading { margin-bottom: 0; }
 .verify-scroll-hint { font-size: var(--fs-xs); font-weight: 400; color: var(--mute); }
+.verify-bulk-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .verify-list {
   display: grid; gap: var(--s-2); max-height: 520px; overflow-y: auto; overscroll-behavior: contain;
   padding-right: 4px; padding-bottom: 4px; align-content: start;
@@ -1361,7 +1421,13 @@ h3 { font-size: var(--fs-md); font-weight: 500; line-height: 1.3; color: var(--i
 /* =====================================================================
    FOOTER
    ===================================================================== */
-.site-footer { border-top: var(--hair); padding-block: var(--s-25); background: var(--bg-alt); color: var(--ink); }
+.site-footer {
+  position: relative; z-index: 1;
+  border-top: var(--hair); padding-block: var(--s-25);
+  background: color-mix(in srgb, var(--bg-alt) 38%, transparent);
+  backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
+  color: var(--ink);
+}
 .footer-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); }
 .footer-logo-group { display: flex; align-items: center; gap: 8px; }
 .footer-tagline { font-weight: 400; color: var(--mute); font-size: var(--fs-xs); }

@@ -176,6 +176,20 @@ export async function askAssistant(auditId, question, context) {
   if (USE_MOCK_API) {
     return mockAskAssistant(auditId, question, context);
   }
+  const rawLighting = context.lighting;
+  const lightingPayload = rawLighting
+    ? {
+        lights_on: Boolean(rawLighting.lights_on ?? rawLighting.lightsOn),
+        window_daylight: rawLighting.window_daylight ?? rawLighting.windowDaylight ?? "bright",
+        fixtures: rawLighting.fixtures || "",
+        watts: Number(rawLighting.watts || 0),
+        daylight_hours: Number(rawLighting.daylight_hours ?? rawLighting.daylightHours ?? 0),
+        annual_kg_saved: Math.round(Number(rawLighting.annual_kg_saved ?? rawLighting.annualKgSaved ?? 0)),
+        finding: rawLighting.finding || "",
+        action_title: rawLighting.action_title ?? rawLighting.actionTitle ?? "",
+        action_desc: rawLighting.action_desc ?? rawLighting.actionDesc ?? ""
+      }
+    : null;
   return requestJson(`/audits/${encodeURIComponent(auditId)}/assistant`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -193,7 +207,7 @@ export async function askAssistant(auditId, question, context) {
         saved_pct: context.m.savedPct
       },
       items: context.items || [],
-      lighting: context.lighting || null,
+      lighting: lightingPayload,
       recommendations: (context.recommendations || []).map(r => ({
         id: r.id,
         title: r.title,

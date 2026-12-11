@@ -13,10 +13,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" />
 
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="stylesheet" href="./css/tokens.css" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/tokens.css?v=mesh7" />
+  <link rel="stylesheet" href="./css/styles.css?v=mesh7" />
 </head>
 <body>
+  <canvas id="bgHairlineMesh" class="bg-mesh-canvas" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;display:block;"></canvas>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- ===================== MINIMAL TOP BAR ===================== -->
@@ -272,7 +273,7 @@
     <span id="loaderMiniText">Loading detection model 00:00</span>
   </button>
 
-  <script src="./js/hairline/kernel.js"></script>
-  <script type="module" src="./js/main.js"></script>
+  <script src="./js/hairline/kernel.js?v=mesh7"></script>
+  <script type="module" src="./js/main.js?v=mesh7"></script>
 </body>
 </html>

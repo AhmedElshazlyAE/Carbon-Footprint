@@ -158,8 +158,14 @@ export function renderStageVerify() {
       <div class="verify-col">
         ${flaggedItems.length ? `
           <div class="verify-scroll-head">
-            <h3 class="summary-heading">Low-confidence detections</h3>
-            <span class="verify-scroll-hint mono">${flaggedItems.length} total</span>
+            <div class="verify-scroll-title">
+              <h3 class="summary-heading">Low-confidence detections</h3>
+              <span class="verify-scroll-hint mono">${flaggedItems.length} total</span>
+            </div>
+            <div class="verify-bulk-actions" role="group" aria-label="Bulk review actions">
+              <button type="button" class="btn btn-primary btn-sm" data-action="confirm-all-flagged" ${pendingFlags ? "" : "disabled"}>${icon("check", 14, 1.6)} Yes to all</button>
+              <button type="button" class="btn btn-sm" data-action="reject-all-flagged" ${pendingFlags ? "" : "disabled"}>${icon("x", 14, 1.6)} No to all</button>
+            </div>
           </div>` : ""}
         <div class="verify-list" role="region" aria-label="Low-confidence detections to verify" tabindex="0">
           ${flaggedItems.length

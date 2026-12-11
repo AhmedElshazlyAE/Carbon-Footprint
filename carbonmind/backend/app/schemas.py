@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # =====================================================================
@@ -72,7 +72,9 @@ class VerifiedItemInput(BaseModel):
 
 
 class LightingAnalysis(BaseModel):
-    lights_on: bool
+    model_config = ConfigDict(extra="ignore")
+
+    lights_on: bool = False
     window_daylight: Literal["bright", "moderate", "low", "none"] = "bright"
     fixtures: str = ""
     watts: float = Field(default=0.0, ge=0.0)
@@ -81,6 +83,25 @@ class LightingAnalysis(BaseModel):
     finding: str = ""
     action_title: str = ""
     action_desc: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _accept_camel_case_keys(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        mapped = dict(data)
+        aliases = {
+            "lightsOn": "lights_on",
+            "windowDaylight": "window_daylight",
+            "daylightHours": "daylight_hours",
+            "annualKgSaved": "annual_kg_saved",
+            "actionTitle": "action_title",
+            "actionDesc": "action_desc",
+        }
+        for camel, snake in aliases.items():
+            if snake not in mapped and camel in mapped:
+                mapped[snake] = mapped[camel]
+        return mapped
 
 
 class RecommendationItem(BaseModel):
