@@ -95,6 +95,8 @@ function bindPanelImages(scope) {
 }
 
 let lastActiveW = 0;
+let lastRenderedStage = 0;
+let switchTimer = 0;
 let roRafId = 0;
 
 function syncAccordionWidth() {
@@ -223,6 +225,19 @@ function updateAccordionUI() {
   const acc = document.getElementById("workspaceAccordion");
   if (!acc) return;
 
+  const stageChanged = state.stage !== lastRenderedStage;
+  if (stageChanged) {
+    acc.dataset.slideDir = state.stage >= lastRenderedStage ? "forward" : "backward";
+    lastRenderedStage = state.stage;
+    acc.classList.add("is-switching");
+    if (switchTimer) clearTimeout(switchTimer);
+    switchTimer = window.setTimeout(() => {
+      acc.classList.remove("is-switching");
+      updateScrollFade();
+    }, 940);
+  }
+  syncAccordionWidth();
+
   const panels = acc.querySelectorAll(".acc-panel");
   panels.forEach((panelEl, i) => {
     const active = i === state.stage;
@@ -235,7 +250,7 @@ function updateAccordionUI() {
     btn.classList.toggle("is-current", Number(btn.dataset.stage) === state.stage);
   });
   hideSpineTooltip();
-  requestAnimationFrame(updateScrollFade);
+  if (!stageChanged) requestAnimationFrame(updateScrollFade);
 
   const m = getMetrics();
   const pendingCount = countPendingFlags();
@@ -296,13 +311,17 @@ export function render() {
 
 function goToStage(idx) {
   const next = Math.max(0, Math.min(4, Number(idx) || 0));
+  if (next === state.stage) return;
   state.stage = next;
   updateAccordionUI();
   updateHeroStats();
 
-  const activeHost = document.getElementById(`panelInner${next}`);
-  if (activeHost) animateNumbers(activeHost);
   if (next === 1 && state.hoveredId) setHover(state.hoveredId);
+  window.setTimeout(() => {
+    if (state.stage !== next) return;
+    const activeHost = document.getElementById(`panelInner${next}`);
+    if (activeHost) animateNumbers(activeHost);
+  }, 620);
 
   const acc = document.getElementById("workspaceAccordion");
   if (acc) {
@@ -419,7 +438,6 @@ async function processUploadedFile(file) {
   state.customPhotoUrl = objectUrl;
   state.filename = file.name || "Uploaded_Room.jpg";
   state.roomLoaded = true;
-  state.stage = 1;
   state.hoveredId = null;
   state.forecastYears = 1;
   state.classFilter = "all";
@@ -428,7 +446,11 @@ async function processUploadedFile(file) {
   state.apiError = null;
   state.isScanning = true;
   render();
-  triggerBeam();
+  // Advance to Panel 02 on the next animation frame so the horizontal slide always animates cleanly
+  requestAnimationFrame(() => {
+    goToStage(1);
+    triggerBeam();
+  });
 
   try {
     const session = await detectRoom(file);

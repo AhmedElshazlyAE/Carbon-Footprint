@@ -121,22 +121,25 @@
   --shadow: 0 1px 2px rgba(17, 28, 22, 0.05);
   --shadow-float: 0 8px 24px rgba(17, 28, 22, 0.08);
   --shadow-emerald: 0 6px 18px rgba(11, 107, 79, 0.14);
+  --shadow-panel-edge: -14px 0 30px -18px rgba(11, 24, 18, 0.16), 14px 0 30px -18px rgba(11, 24, 18, 0.16);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-slide: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-1: 150ms;
   --dur-2: 200ms;
   --dur-3: 360ms;
-  --dur-acc: 440ms;
+  --dur-peek: 260ms;
+  --dur-acc: 900ms;
 
   --container: 1380px;
   --gutter: 24px;
   --nav-h: 56px;
   --spine-w: 60px;
   --spine-peek-w: 74px;
-  --spine-veil-edge: rgba(239, 243, 240, 0.78);
-  --spine-veil-mid: rgba(239, 243, 240, 0.34);
+  --spine-veil-edge: rgba(239, 243, 240, 0.40);
+  --spine-veil-mid: rgba(239, 243, 240, 0.12);
   --spine-svg-boxes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Crect x='14' y='92' width='52' height='120' rx='3' stroke='%230B6B4F' stroke-width='1.5' stroke-opacity='.55'/%3E%3Cpath d='M14 108V92h16M50 92h16v16M14 196v16h16M50 212h16v-16' stroke='%230B6B4F' stroke-width='2.2'/%3E%3Crect x='18' y='258' width='44' height='104' rx='3' stroke='%23D97706' stroke-width='1.5' stroke-dasharray='5 4'/%3E%3Crect x='12' y='404' width='56' height='136' rx='3' stroke='%230B6B4F' stroke-width='1.4' stroke-opacity='.48'/%3E%3C/svg%3E");
   --spine-svg-reticle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Crect x='10' y='168' width='60' height='260' rx='4' stroke='%23D97706' stroke-width='1.5' stroke-dasharray='6 4'/%3E%3Cpath d='M10 192v-24h24M46 168h24v24M10 404v24h24M46 428h24v-24M24 298h32M40 282v32' stroke='%230B6B4F' stroke-width='2'/%3E%3Cpath d='M14 480h52M48 472v16' stroke='%230B6B4F' stroke-width='1.6' stroke-opacity='.65'/%3E%3C/svg%3E");
   --spine-svg-footprint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Cpath d='M0 120h80M0 200h80M0 280h80M0 360h80M0 440h80M0 520h80' stroke='%230B6B4F' stroke-opacity='.16'/%3E%3Ccircle cx='28' cy='182' r='6' stroke='%230B6B4F' stroke-width='1.5'/%3E%3Ccircle cx='44' cy='172' r='7.5' stroke='%230B6B4F' stroke-width='1.5'/%3E%3Ccircle cx='58' cy='188' r='6' stroke='%230B6B4F' stroke-width='1.5'/%3E%3Cpath d='M22 224c2-18 36-20 38 4 2 28-8 54-8 84 0 28 8 48 6 78-2 28-14 46-24 44-12-2-16-22-14-50 2-28-6-58-6-88 0-30 6-54 8-72Z' stroke='%230B6B4F' stroke-width='1.8'/%3E%3Cpath d='M18 308h42M20 380h38' stroke='%230B6B4F' stroke-opacity='.45'/%3E%3C/svg%3E");
@@ -213,8 +216,9 @@
   --shadow: none;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
   --shadow-emerald: 0 8px 22px rgba(34, 197, 139, 0.16);
-  --spine-veil-edge: rgba(19, 29, 24, 0.80);
-  --spine-veil-mid: rgba(19, 29, 24, 0.36);
+  --shadow-panel-edge: -16px 0 34px -16px rgba(0, 0, 0, 0.55), 16px 0 34px -16px rgba(0, 0, 0, 0.55);
+  --spine-veil-edge: rgba(11, 18, 15, 0.50);
+  --spine-veil-mid: rgba(11, 18, 15, 0.18);
   --spine-svg-boxes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Crect x='14' y='92' width='52' height='120' rx='3' stroke='%2322C58B' stroke-width='1.5' stroke-opacity='.62'/%3E%3Cpath d='M14 108V92h16M50 92h16v16M14 196v16h16M50 212h16v-16' stroke='%2322C58B' stroke-width='2.2'/%3E%3Crect x='18' y='258' width='44' height='104' rx='3' stroke='%23E5A93B' stroke-width='1.5' stroke-dasharray='5 4'/%3E%3Crect x='12' y='404' width='56' height='136' rx='3' stroke='%2322C58B' stroke-width='1.4' stroke-opacity='.52'/%3E%3C/svg%3E");
   --spine-svg-reticle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Crect x='10' y='168' width='60' height='260' rx='4' stroke='%23E5A93B' stroke-width='1.5' stroke-dasharray='6 4'/%3E%3Cpath d='M10 192v-24h24M46 168h24v24M10 404v24h24M46 428h24v-24M24 298h32M40 282v32' stroke='%2322C58B' stroke-width='2'/%3E%3Cpath d='M14 480h52M48 472v16' stroke='%2322C58B' stroke-width='1.6' stroke-opacity='.7'/%3E%3C/svg%3E");
   --spine-svg-footprint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 640' fill='none'%3E%3Cpath d='M0 120h80M0 200h80M0 280h80M0 360h80M0 440h80M0 520h80' stroke='%2322C58B' stroke-opacity='.22'/%3E%3Ccircle cx='28' cy='182' r='6' stroke='%2322C58B' stroke-width='1.5'/%3E%3Ccircle cx='44' cy='172' r='7.5' stroke='%2322C58B' stroke-width='1.5'/%3E%3Ccircle cx='58' cy='188' r='6' stroke='%2322C58B' stroke-width='1.5'/%3E%3Cpath d='M22 224c2-18 36-20 38 4 2 28-8 54-8 84 0 28 8 48 6 78-2 28-14 46-24 44-12-2-16-22-14-50 2-28-6-58-6-88 0-30 6-54 8-72Z' stroke='%2322C58B' stroke-width='1.8'/%3E%3Cpath d='M18 308h42M20 380h38' stroke='%2322C58B' stroke-opacity='.5'/%3E%3C/svg%3E");
