@@ -14,3 +14,6 @@ cd c:\Users\Ahmed\Desktop\CarbonMindAI\Carbon-Footprint\carbonmind
 python -m http.server 5173 --directory frontend
 
 http://localhost:5173
+
+USING A LOCAL LLM (Ollama / Gemma 4) INSTEAD OF GEMINI:
+see RUN_WITH_LOCAL_LLM.md

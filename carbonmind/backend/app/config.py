@@ -44,11 +44,19 @@ class Settings(BaseSettings):
     # Multimodal LLM & Lighting Analysis (Block 2 + Block 4)
     # Free tier default: Google AI Studio Gemini 3 Flash (no billing required),
     # with automatic local zero-cost fallback when GEMINI_API_KEY is unset.
-    llm_provider: Literal["gemini", "fallback"] = "gemini"
+    # Set LLM_PROVIDER=ollama to use a local model served by Ollama (e.g. gemma4:12b).
+    llm_provider: Literal["gemini", "ollama", "fallback"] = "gemini"
     gemini_api_key: str = ""
     llm_model: str = "gemini-3-flash-preview"
     llm_fallback_model: str = "gemini-3.1-flash-lite"
-    llm_timeout_seconds: int = Field(default=25, ge=5, le=120)
+    llm_timeout_seconds: int = Field(default=25, ge=5, le=600)
+
+    # Local Ollama (used when LLM_PROVIDER=ollama)
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "gemma4:12b"
+    ollama_num_ctx: int = Field(default=8192, ge=2048, le=262144)
+    ollama_keep_alive: str = "30m"
+    ollama_think: bool = False
 
     # Carbon Engine Reference Defaults (Block 4 · D3 / D4 / D5)
     grid_region: str = "EGY"
