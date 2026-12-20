@@ -69,21 +69,27 @@ Invoke-RestMethod https://<your-domain>/api/tags -Headers @{ Authorization = "Be
 
 ## Part B: Any laptop (one time)
 
-1. Install Python 3.11 and Git, then clone the repo and check out this branch.
-2. Set up the backend (see `../RUN_WITH_LOCAL_LLM.md` step 2: venv + `pip install -r requirements.txt`).
-3. Create `carbonmind/backend/.env` from `.env.example` and set:
+1. Install Python 3.11 (tick "Add python.exe to PATH").
+2. Copy the project folder from the PC (or clone the repo). `START_CARBONMIND.bat` rebuilds the
+   Python environment for the laptop automatically.
+3. In `carbonmind/backend/.env` (on the PC, so the same file works everywhere) set:
 
 ```env
 LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=https://<your-domain>
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_REMOTE_URL=https://<your-domain>
 OLLAMA_API_KEY=<the same key as LLM_GATEWAY_API_KEY on your PC>
 OLLAMA_MODEL=gemma4:12b
 LLM_TIMEOUT_SECONDS=180
 DETECTOR_BACKEND=mock
 ```
 
+   `OLLAMA_BASE_URL` is tried first (works on the PC); when it does not answer, the backend
+   uses `OLLAMA_REMOTE_URL` with the key (works on any laptop). So you can copy the whole
+   project folder, `.env` included, from the PC to a laptop without editing anything.
+
 4. Run the backend and frontend exactly as in `../RUN_WITH_LOCAL_LLM.md` step 3. The backend log should say:
-   `llm=ollama (gemma4:12b, live=True)`
+   `llm=ollama (gemma4:12b, live=True)`. The START window shows which URL is in use.
 
 > Bring the key to the laptop privately (a password manager, or type it in). Never commit it
 > or post it in a group chat: anyone with the key can use your GPU.

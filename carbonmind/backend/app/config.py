@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     ollama_model: str = "gemma4:12b"
     # API key for a remote Ollama behind the CarbonMind LLM gateway (blank for local Ollama)
     ollama_api_key: str = ""
+    # Optional fallback: tried when OLLAMA_BASE_URL does not answer (e.g. a laptop whose
+    # .env says localhost but whose Ollama is the home PC behind the gateway)
+    ollama_remote_url: str = ""
     ollama_num_ctx: int = Field(default=8192, ge=2048, le=262144)
     ollama_keep_alive: str = "30m"
     ollama_think: bool = False

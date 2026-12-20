@@ -27,6 +27,10 @@ class OllamaProvider(BaseLLMProvider):
     published (Windows can then reach it at http://localhost:11434), or with a
     remote Ollama behind the API-key gateway in `llm-gateway/` (set
     OLLAMA_BASE_URL to its public URL and OLLAMA_API_KEY to the key).
+
+    With OLLAMA_REMOTE_URL set, OLLAMA_BASE_URL is tried first and the remote
+    URL is used when it does not answer, so one .env works both on the PC that
+    runs Ollama (local) and on any other laptop (remote via the gateway).
     """
 
     provider_name = "ollama"
@@ -36,45 +40,60 @@ class OllamaProvider(BaseLLMProvider):
         self.model_name = settings.ollama_model
         self.base_url = settings.ollama_base_url.rstrip("/")
         self._init_error: str | None = None
+        self._client: httpx.Client | None = None
+        self._live = False
+
+        candidates = [settings.ollama_base_url.rstrip("/")]
+        remote = settings.ollama_remote_url.strip().rstrip("/")
+        if remote and remote not in candidates:
+            candidates.append(remote)
+
+        errors: list[str] = []
+        for url in candidates:
+            client = self._make_client(url)
+            error = self._check_server(client, url)
+            if error is None:
+                self._client, self.base_url, self._live = client, url, True
+                logger.info("Initialized OllamaProvider (model=%s, url=%s)", self.model_name, url)
+                return
+            errors.append(error)
+            logger.warning(error)
+            client.close()
+        self._init_error = " | ".join(errors)
+
+    def _make_client(self, url: str) -> httpx.Client:
         headers: dict[str, str] = {}
         # Remote Ollama behind the CarbonMind LLM gateway (see llm-gateway/): send the API key.
-        if settings.ollama_api_key.strip():
-            headers["Authorization"] = f"Bearer {settings.ollama_api_key.strip()}"
-        self._client: httpx.Client | None = httpx.Client(
-            base_url=self.base_url,
+        # A plain local Ollama ignores this header.
+        if self.settings.ollama_api_key.strip():
+            headers["Authorization"] = f"Bearer {self.settings.ollama_api_key.strip()}"
+        return httpx.Client(
+            base_url=url,
             headers=headers,
-            timeout=httpx.Timeout(settings.llm_timeout_seconds, connect=10.0),
+            timeout=httpx.Timeout(self.settings.llm_timeout_seconds, connect=10.0),
         )
-        self._live = self._check_server()
 
-    def _check_server(self) -> bool:
-        """Verify the Ollama server is reachable and the model is pulled."""
+    def _check_server(self, client: httpx.Client, url: str) -> Optional[str]:
+        """Return None if the server is reachable and has the model, else an error message."""
         try:
-            resp = self._client.get("/api/tags")
+            resp = client.get("/api/tags")
             if resp.status_code == 401:
-                self._init_error = (
-                    f"LLM gateway at {self.base_url} rejected the API key "
+                return (
+                    f"LLM gateway at {url} rejected the API key "
                     "(check OLLAMA_API_KEY matches the gateway's LLM_GATEWAY_API_KEY)"
                 )
-                logger.warning(self._init_error)
-                return False
             resp.raise_for_status()
             names = {m.get("name") for m in resp.json().get("models", [])}
             # Ollama lists untagged models as "<name>:latest"
             wanted = {self.model_name, f"{self.model_name}:latest"}
             if not names & wanted:
-                self._init_error = (
-                    f"Ollama model '{self.model_name}' not found at {self.base_url} "
+                return (
+                    f"Ollama model '{self.model_name}' not found at {url} "
                     f"(run `ollama pull {self.model_name}`)"
                 )
-                logger.warning(self._init_error)
-                return False
-            logger.info("Initialized OllamaProvider (model=%s, url=%s)", self.model_name, self.base_url)
-            return True
+            return None
         except Exception as exc:
-            self._init_error = f"Ollama server unreachable at {self.base_url}: {exc}"
-            logger.warning(self._init_error)
-            return False
+            return f"Ollama server unreachable at {url}: {exc}"
 
     def is_live(self) -> bool:
         return self._live

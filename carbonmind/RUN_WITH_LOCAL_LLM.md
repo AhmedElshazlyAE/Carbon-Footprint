@@ -117,6 +117,7 @@ Each AI call also logs `HTTP Request: POST http://localhost:11434/api/chat "HTTP
 | `LLM_PROVIDER` | `gemini` | `ollama`, `gemini`, or `fallback` (no LLM) |
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Where Ollama listens (or your gateway's public URL) |
 | `OLLAMA_API_KEY` | (blank) | Key for a remote gateway; blank for local Ollama |
+| `OLLAMA_REMOTE_URL` | (blank) | Fallback used when `OLLAMA_BASE_URL` does not answer (your home PC's gateway URL), so one `.env` works on the PC and on laptops |
 | `OLLAMA_MODEL` | `gemma4:12b` | Any vision-capable model from `ollama list` |
 | `OLLAMA_NUM_CTX` | `8192` | Context window (prompt = audit JSON + photo + chat history) |
 | `OLLAMA_KEEP_ALIVE` | `30m` | How long the model stays loaded in GPU memory between requests |
