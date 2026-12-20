@@ -33,7 +33,7 @@ server {
         if ($carbonmind_auth_ok = 0) {
             return 401 '{"error":"invalid or missing API key"}';
         }
-        proxy_pass http://host.docker.internal:11434;
+        proxy_pass http://ollama-host:11434;
         proxy_http_version 1.1;
         proxy_set_header Host localhost:11434;
         proxy_set_header Authorization "";

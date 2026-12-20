@@ -11,8 +11,9 @@ services:
       LLM_GATEWAY_API_KEY: ${LLM_GATEWAY_API_KEY:?Set LLM_GATEWAY_API_KEY in llm-gateway/.env}
     volumes:
       - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    # IPv4-only name for the host (host.docker.internal may resolve to IPv6 first and fail)
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "ollama-host:host-gateway"
     ports:
       - "127.0.0.1:8080:8080"
 

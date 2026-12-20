@@ -71,7 +71,9 @@ goto :wait_backend
 :ready
 echo.
 echo  Backend status:
-"%VENV_PY%" -c "import json,urllib.request as u;h=json.load(u.urlopen('%HEALTH_URL%'));print('    LLM      :', h['llm_provider'], '/', h['llm_model'], '/', 'LIVE' if h['llm_live'] else 'NOT LIVE (using built-in answers)');print('    Detector :', h['detector_backend'])"
+pushd "%BACKEND%"
+"%VENV_PY%" check_llm.py
+popd
 start "" "%APP_URL%"
 echo.
 echo  CarbonMind is running at %APP_URL%
