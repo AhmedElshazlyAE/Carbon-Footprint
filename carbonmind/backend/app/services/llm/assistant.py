@@ -12,6 +12,7 @@ from app.services.llm.fallback_provider import (
     generate_grounded_fallback_reply,
 )
 from app.services.llm.gemini_provider import GeminiFlashProvider
+from app.services.llm.ollama_provider import OllamaProvider
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,10 @@ CRITICAL RULES (MUST FOLLOW STRICTLY):
 
 
 def build_llm_provider(settings: Settings) -> BaseLLMProvider:
+    if settings.llm_provider == "ollama":
+        return OllamaProvider(settings)
+    # "gemini" (or "fallback": GeminiFlashProvider stays offline and the
+    # deterministic grounded fallback is used automatically)
     return GeminiFlashProvider(settings)
 
 

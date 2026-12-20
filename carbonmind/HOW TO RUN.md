@@ -1,3 +1,13 @@
+ONE-CLICK SCRIPTS (Windows), in this folder:
+  SETUP_CARBONMIND.bat  - builds backend\.venv for THIS computer + installs packages + creates backend\.env
+                          (run once on every new laptop; a .venv copied from another PC never works)
+  START_CARBONMIND.bat  - starts backend + frontend, opens http://localhost:5173
+                          (runs SETUP automatically if the environment is missing or broken)
+  STOP_CARBONMIND.bat   - stops both
+  None of them start Ollama / llm-gateway: start those on your PC yourself.
+
+MANUAL START:
+
 IN 2 SEPERATED TERMINALS, RUN THE FOLLOWING COMMANDS:
 
 backend:
@@ -14,3 +24,6 @@ cd c:\Users\Ahmed\Desktop\CarbonMindAI\Carbon-Footprint\carbonmind
 python -m http.server 5173 --directory frontend
 
 http://localhost:5173
+
+USING A LOCAL LLM (Ollama / Gemma 4) INSTEAD OF GEMINI:
+see RUN_WITH_LOCAL_LLM.md

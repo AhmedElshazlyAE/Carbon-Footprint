@@ -45,8 +45,25 @@ Copy `data/class_map.example.json` to `data/class_map.json` and paste your exact
    SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
    ```
 
-### 3. Switching From Gemini 3 Flash to Gemma 4 Later
-All LLM calls flow through `app/services/llm/base.py` (`BaseLLMProvider`). Add a `Gemma4Provider` (e.g. Ollama or Google AI) and register it in `build_llm_provider()` — zero router or Carbon Engine changes required.
+### 3. Using a Local Gemma 4 via Ollama
+All LLM calls flow through `app/services/llm/base.py` (`BaseLLMProvider`). `OllamaProvider`
+(`app/services/llm/ollama_provider.py`) runs the same prompts against a local Ollama server,
+including the room photo (vision) and JSON lighting analysis.
+
+1. Run Ollama and pull a multimodal model, e.g. `ollama pull gemma4:12b`.
+   If Ollama runs in Docker (also inside WSL2), publish the port: `-p 11434:11434`.
+2. Check it is reachable from where the backend runs: `curl http://localhost:11434/api/tags`
+3. In `.env`:
+   ```env
+   LLM_PROVIDER=ollama
+   OLLAMA_BASE_URL=http://localhost:11434
+   OLLAMA_MODEL=gemma4:12b
+   LLM_TIMEOUT_SECONDS=120
+   ```
+4. Start the backend. `GET /health` should report `llm_provider: "ollama"` and `llm_live: true`.
+   If Ollama is unreachable at startup, the app logs a warning and uses the deterministic fallback.
+
+Switch back to Gemini any time with `LLM_PROVIDER=gemini`.
 
 ---
 
