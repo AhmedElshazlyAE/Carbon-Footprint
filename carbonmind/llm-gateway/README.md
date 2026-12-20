@@ -25,8 +25,9 @@ app still works but uses its built-in answers instead of Gemma.
 ### A1. Create a free ngrok account
 1. Sign up at https://ngrok.com.
 2. Copy your **authtoken**: https://dashboard.ngrok.com/get-started/your-authtoken
-3. Claim your free **static domain**: https://dashboard.ngrok.com/domains.
-   It looks like `something-something.ngrok-free.app`.
+3. *(Optional)* Your account has one free permanent domain (see https://dashboard.ngrok.com/domains),
+   like `something-something.ngrok-free.dev`. If `NGROK_DOMAIN` is left blank, ngrok uses it
+   automatically. Find it with `docker compose logs ngrok` (`started tunnel ... url=`).
 
 ### A2. Fill in `llm-gateway/.env`
 `.env` is git-ignored. If it doesn't exist yet, copy `.env.example` to `.env`.
@@ -34,7 +35,7 @@ app still works but uses its built-in answers instead of Gemma.
 ```env
 LLM_GATEWAY_API_KEY=<48 random hex characters>
 NGROK_AUTHTOKEN=<your authtoken>
-NGROK_DOMAIN=<your static domain, without https://>
+NGROK_DOMAIN=<optional: your domain, without https://>
 ```
 
 Generate a key in PowerShell if you need one:
@@ -97,7 +98,7 @@ DETECTOR_BACKEND=mock
 | Stop (go offline) | `docker compose down` |
 | See status | `docker compose ps` |
 | Gateway logs | `docker compose logs -f gateway` |
-| Live traffic (on the PC) | open http://localhost:4040 |
+| See your public URL | `docker compose logs ngrok` (look for `started tunnel ... url=`) |
 | Change the key | edit `LLM_GATEWAY_API_KEY` in `.env`, run `docker compose up -d --force-recreate gateway`, then update every laptop's `OLLAMA_API_KEY` |
 
 ## Troubleshooting

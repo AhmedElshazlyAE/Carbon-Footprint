@@ -23,6 +23,7 @@ services:
       - gateway
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
-    command: ["http", "--url=${NGROK_DOMAIN:-}", "gateway:8080"]
-    ports:
-      - "127.0.0.1:4040:4040"
+      NGROK_DOMAIN: ${NGROK_DOMAIN:-}
+    # Uses NGROK_DOMAIN if set, otherwise your account's free permanent dev domain
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["exec ngrok http --log stdout $${NGROK_DOMAIN:+--url=$$NGROK_DOMAIN} gateway:8080"]
