@@ -71,7 +71,13 @@ DETECTOR_BACKEND=mock
 
 ---
 
-## 3. Run it (two terminals)
+## 3. Run it
+
+**One click:** double-click `carbonmind\START_CARBONMIND.bat`. It sets up `.venv` on first run,
+starts both servers in their own windows, shows whether the LLM is live, and opens the browser.
+Stop with `STOP_CARBONMIND.bat`. It does not start Ollama or the gateway.
+
+**Or by hand, in two terminals:**
 
 **Terminal 1: backend**
 ```powershell
