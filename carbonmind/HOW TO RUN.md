@@ -1,8 +1,10 @@
-ONE-CLICK START (Windows): double-click START_CARBONMIND.bat
-  - first run creates backend\.venv and installs packages (a few minutes)
-  - opens the backend + frontend windows and the browser at http://localhost:5173
-  - stop with STOP_CARBONMIND.bat (or close the two windows)
-  - does NOT start Ollama / llm-gateway: start those on your PC yourself
+ONE-CLICK SCRIPTS (Windows), in this folder:
+  SETUP_CARBONMIND.bat  - builds backend\.venv for THIS computer + installs packages + creates backend\.env
+                          (run once on every new laptop; a .venv copied from another PC never works)
+  START_CARBONMIND.bat  - starts backend + frontend, opens http://localhost:5173
+                          (runs SETUP automatically if the environment is missing or broken)
+  STOP_CARBONMIND.bat   - stops both
+  None of them start Ollama / llm-gateway: start those on your PC yourself.
 
 MANUAL START:
 

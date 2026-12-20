@@ -73,9 +73,10 @@ DETECTOR_BACKEND=mock
 
 ## 3. Run it
 
-**One click:** double-click `carbonmind\START_CARBONMIND.bat`. It sets up `.venv` on first run,
-starts both servers in their own windows, shows whether the LLM is live, and opens the browser.
-Stop with `STOP_CARBONMIND.bat`. It does not start Ollama or the gateway.
+**One click:** double-click `carbonmind\START_CARBONMIND.bat`. It starts both servers in their own
+windows, shows whether the LLM is live, and opens the browser. Stop with `STOP_CARBONMIND.bat`.
+On a new laptop, run `SETUP_CARBONMIND.bat` first (START also runs it automatically when the
+Python environment is missing or was copied from another PC). None of them start Ollama or the gateway.
 
 **Or by hand, in two terminals:**
 
