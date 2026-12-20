@@ -1,0 +1,28 @@
+# CarbonMind LLM gateway: run this on the PC that has Ollama.
+#   docker compose up -d            -> gateway + public ngrok URL
+#   docker compose up -d gateway    -> gateway only (local test on port 8080)
+# Settings come from .env in this folder (copy .env.example).
+
+services:
+  gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    environment:
+      LLM_GATEWAY_API_KEY: ${LLM_GATEWAY_API_KEY:?Set LLM_GATEWAY_API_KEY in llm-gateway/.env}
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command: ["http", "--url=${NGROK_DOMAIN:-}", "gateway:8080"]
+    ports:
+      - "127.0.0.1:4040:4040"

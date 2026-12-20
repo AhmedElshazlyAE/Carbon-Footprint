@@ -108,7 +108,8 @@ Each AI call also logs `HTTP Request: POST http://localhost:11434/api/chat "HTTP
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `LLM_PROVIDER` | `gemini` | `ollama`, `gemini`, or `fallback` (no LLM) |
-| `OLLAMA_BASE_URL` | `http://localhost:11434` | Where Ollama listens |
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Where Ollama listens (or your gateway's public URL) |
+| `OLLAMA_API_KEY` | (blank) | Key for a remote gateway; blank for local Ollama |
 | `OLLAMA_MODEL` | `gemma4:12b` | Any vision-capable model from `ollama list` |
 | `OLLAMA_NUM_CTX` | `8192` | Context window (prompt = audit JSON + photo + chat history) |
 | `OLLAMA_KEEP_ALIVE` | `30m` | How long the model stays loaded in GPU memory between requests |
@@ -127,3 +128,11 @@ Each AI call also logs `HTTP Request: POST http://localhost:11434/api/chat "HTTP
 | Chat replies fall back / timeouts | Raise `LLM_TIMEOUT_SECONDS` (e.g. 180) |
 | `ImportError: DLL load failed ... filename or extension is too long` | The project folder path is too long for Windows. Move the project to a shorter path (e.g. `C:\dev\Carbon-Footprint`) |
 | `git clone` fails with `Filename too long` | `git config --global core.longpaths true`, then clone again |
+
+---
+
+## 6. Using your home PC's model from another laptop
+
+Run the API-key gateway + ngrok tunnel on the PC that has Ollama, then point the laptop's
+`OLLAMA_BASE_URL` at the public URL and set `OLLAMA_API_KEY`.
+Full guide: [`llm-gateway/README.md`](llm-gateway/README.md).

@@ -24,7 +24,9 @@ class OllamaProvider(BaseLLMProvider):
         output-token budgets used by the assistant.
 
     Works with Ollama running in Docker inside WSL2 as long as port 11434 is
-    published (Windows can then reach it at http://localhost:11434).
+    published (Windows can then reach it at http://localhost:11434), or with a
+    remote Ollama behind the API-key gateway in `llm-gateway/` (set
+    OLLAMA_BASE_URL to its public URL and OLLAMA_API_KEY to the key).
     """
 
     provider_name = "ollama"
@@ -34,9 +36,14 @@ class OllamaProvider(BaseLLMProvider):
         self.model_name = settings.ollama_model
         self.base_url = settings.ollama_base_url.rstrip("/")
         self._init_error: str | None = None
+        headers: dict[str, str] = {}
+        # Remote Ollama behind the CarbonMind LLM gateway (see llm-gateway/): send the API key.
+        if settings.ollama_api_key.strip():
+            headers["Authorization"] = f"Bearer {settings.ollama_api_key.strip()}"
         self._client: httpx.Client | None = httpx.Client(
             base_url=self.base_url,
-            timeout=httpx.Timeout(settings.llm_timeout_seconds, connect=5.0),
+            headers=headers,
+            timeout=httpx.Timeout(settings.llm_timeout_seconds, connect=10.0),
         )
         self._live = self._check_server()
 
@@ -44,6 +51,13 @@ class OllamaProvider(BaseLLMProvider):
         """Verify the Ollama server is reachable and the model is pulled."""
         try:
             resp = self._client.get("/api/tags")
+            if resp.status_code == 401:
+                self._init_error = (
+                    f"LLM gateway at {self.base_url} rejected the API key "
+                    "(check OLLAMA_API_KEY matches the gateway's LLM_GATEWAY_API_KEY)"
+                )
+                logger.warning(self._init_error)
+                return False
             resp.raise_for_status()
             names = {m.get("name") for m in resp.json().get("models", [])}
             # Ollama lists untagged models as "<name>:latest"
