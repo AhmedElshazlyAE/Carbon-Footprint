@@ -43,28 +43,23 @@ export function renderStageAction() {
 
   const visionHtml = light ? `
     <div class="ai-vision-card ${lightRec && lightRec.applied ? "is-applied" : ""}">
-      <div class="ai-vision-split">
-        <div class="ai-vision-copy">
-          <div class="ai-vision-head">
-            <span class="ai-vision-title">${icon("sun", 16, 1.5)} Photo lighting &amp; window check</span>
-            <div class="ai-vision-pills">
-              <span class="meta-tag ${light.lightsOn ? "is-warn" : "is-ok"} mono">Ceiling lights ${light.lightsOn ? "on" : "off"}</span>
-              <span class="meta-tag is-ok mono">${light.windowDaylight === "bright" ? "Bright window daylight" : "Usable window daylight"}</span>
-            </div>
+      <div class="ai-vision-copy">
+        <div class="ai-vision-head">
+          <span class="ai-vision-title">${icon("sun", 16, 1.5)} Photo lighting &amp; window check</span>
+          <div class="ai-vision-pills">
+            <span class="meta-tag ${light.lightsOn ? "is-warn" : "is-ok"} mono">Ceiling lights ${light.lightsOn ? "on" : "off"}</span>
+            <span class="meta-tag is-ok mono">${light.windowDaylight === "bright" ? "Bright window daylight" : "Usable window daylight"}</span>
           </div>
-          <p class="ai-vision-text">${escapeHtml(light.finding)}${light.lightsOn && light.annualKgSaved > 0 ? ` Turning them off during daytime saves <strong>−${fmt(light.annualKgSaved)}&nbsp;kgCO₂e/yr</strong>.` : ""}</p>
-          ${lightRec ? `
-            <div class="ai-vision-foot">
-              <span class="mono ai-vision-spec">${escapeHtml(light.fixtures)} · ${light.watts} W</span>
-              <button type="button" class="btn btn-sm ${lightRec.applied ? "btn-primary" : ""}" data-action="toggle-rec" data-id="daylight-lights" data-mode="apply">
-                ${lightRec.applied ? `${icon("check", 16, 1.5)} Applied in plan` : "Apply: Turn off lights"}
-              </button>
-            </div>
-          ` : ""}
         </div>
-        <div class="ai-vision-figure">
-          <div id="hlDaylightSlot" class="hl-slot"></div>
-        </div>
+        <p class="ai-vision-text">${escapeHtml(light.finding)}${light.lightsOn && light.annualKgSaved > 0 ? ` Turning them off during daytime saves <strong>−${fmt(light.annualKgSaved)}&nbsp;kgCO₂e/yr</strong>.` : ""}</p>
+        ${lightRec ? `
+          <div class="ai-vision-foot">
+            <span class="mono ai-vision-spec">${escapeHtml(light.fixtures)} · ${light.watts} W</span>
+            <button type="button" class="btn btn-sm ${lightRec.applied ? "btn-primary" : ""}" data-action="toggle-rec" data-id="daylight-lights" data-mode="apply">
+              ${lightRec.applied ? `${icon("check", 16, 1.5)} Applied in plan` : "Apply: Turn off lights"}
+            </button>
+          </div>
+        ` : ""}
       </div>
     </div>` : "";
 

@@ -40,32 +40,7 @@ import { applyBoxVisibility, renderStageDetect, setHover, triggerBeam } from "./
 import { renderStageCalculate } from "./components/stageCalculate.js";
 import { renderStageVerify } from "./components/stageVerify.js";
 import { initModelLoader, isBackendModelReady, reopenModelLoader } from "./components/modelLoader.js";
-import { initHairlineSpecs, mountHairlineFigure } from "./hairline/host.js";
 import { initBgHairlineMesh } from "./hairline/bgMesh.js?v=mesh3";
-
-const hlFigures = { daylight: null };
-
-function syncHairlines() {
-  const daySlot = document.getElementById("hlDaylightSlot");
-  const m = getMetrics();
-  const lightRec = (m.resolvedRecs || []).find(r => r.id === "daylight-lights");
-  const lightsApplied = Boolean((lightRec && lightRec.applied) || (state.lighting && !state.lighting.lightsOn));
-  const dayIntensity = lightsApplied ? 1 : 0.45;
-  if (daySlot) {
-    if (!hlFigures.daylight) {
-      hlFigures.daylight = mountHairlineFigure(daySlot, "daylight", {
-        title: "daylight harvest",
-        intensity: dayIntensity,
-        play: false
-      });
-    } else {
-      if (hlFigures.daylight.cardEl.parentElement !== daySlot) {
-        daySlot.replaceChildren(hlFigures.daylight.cardEl);
-      }
-      hlFigures.daylight.update({ intensity: dayIntensity });
-    }
-  }
-}
 
 let uploadSeq = 0;
 let verifySeq = 0;
@@ -306,7 +281,6 @@ export function render() {
   const activeHost = document.getElementById(`panelInner${state.stage}`);
   if (activeHost) animateNumbers(activeHost);
   updateHeroStats();
-  syncHairlines();
 }
 
 function goToStage(idx) {
@@ -887,7 +861,6 @@ function wireEvents() {
 async function bootstrap() {
   initBgHairlineMesh(document.getElementById("bgHairlineMesh"));
   wireEvents();
-  initHairlineSpecs().then(ok => { if (ok) syncHairlines(); });
 
   initModelLoader(async () => {
     if (queuedUploadFile) {
