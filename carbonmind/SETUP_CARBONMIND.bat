@@ -31,22 +31,22 @@ for /f "delims=" %%v in ('%PY% --version 2^>^&1') do echo  Using %%v
 
 rem --- Fresh environment -----------------------------------------------------
 if not exist "%VENV_DIR%" goto :create_venv
-echo  [1/3] Removing the old Python environment...
+echo  [1/4] Removing the old Python environment...
 rmdir /s /q "%VENV_DIR%"
 if exist "%VENV_DIR%" goto :locked
 
 :create_venv
-echo  [2/3] Creating a new Python environment for this computer...
+echo  [2/4] Creating a new Python environment for this computer...
 %PY% -m venv "%VENV_DIR%"
 if errorlevel 1 goto :fail
 
-echo  [3/3] Installing Python packages (a few minutes)...
+echo  [3/4] Installing Python packages (a few minutes)...
 "%VENV_PY%" -m pip install --disable-pip-version-check -q -r "%BACKEND%\requirements.txt"
 if errorlevel 1 goto :fail
 copy /y "%BACKEND%\requirements.txt" "%VENV_DIR%\requirements.installed" >nul
 
 rem --- Settings file ---------------------------------------------------------
-if exist "%BACKEND%\.env" goto :done
+if exist "%BACKEND%\.env" goto :download_model
 copy /y "%BACKEND%\.env.example" "%BACKEND%\.env" >nul
 echo.
 echo  Created backend\.env from .env.example.
@@ -55,7 +55,15 @@ echo      LLM_PROVIDER=ollama
 echo      OLLAMA_BASE_URL=https://your-domain.ngrok-free.dev
 echo      OLLAMA_API_KEY=your key
 echo      LLM_TIMEOUT_SECONDS=180
-echo      DETECTOR_BACKEND=mock
+
+:download_model
+echo.
+echo  [4/4] Checking CV detection model...
+"%VENV_PY%" "%BACKEND%\download_model.py"
+if errorlevel 1 (
+    echo  Warning: Could not download CV model automatically.
+    echo  You can retry later with: backend\.venv\Scripts\python.exe backend\download_model.py
+)
 
 :done
 echo.

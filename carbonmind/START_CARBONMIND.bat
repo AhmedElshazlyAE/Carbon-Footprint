@@ -47,9 +47,15 @@ if errorlevel 1 goto :fail
 copy /y "%BACKEND%\requirements.txt" "%BACKEND%\.venv\requirements.installed" >nul
 
 :check_env
-if exist "%BACKEND%\.env" goto :start_servers
+if exist "%BACKEND%\.env" goto :check_model
 copy /y "%BACKEND%\.env.example" "%BACKEND%\.env" >nul
 echo  Created backend\.env from .env.example (edit it to point at your home PC's LLM).
+echo.
+
+:check_model
+if exist "%ROOT%\carbonmind_fusion_team_savedmodel\saved_model.pb" goto :start_servers
+echo  CV model not found locally. Downloading from GitHub Releases...
+"%VENV_PY%" "%BACKEND%\download_model.py"
 echo.
 
 :start_servers

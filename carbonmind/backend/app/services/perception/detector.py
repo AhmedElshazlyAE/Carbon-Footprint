@@ -12,6 +12,7 @@ import numpy as np
 
 from app.config import Settings
 from app.services.catalog import EquipmentCatalog
+from app.services.perception.model_downloader import ensure_model_present, is_model_present
 from app.services.perception.preprocess import PreprocessedImage
 
 logger = logging.getLogger(__name__)
@@ -215,11 +216,26 @@ class TFFusionDetector(BaseDetector):
     def _try_load(self) -> None:
         self._loading = True
         self._load_started_at = time.monotonic()
-        if not self.model_path.exists():
-            self._load_error = f"SavedModel directory not found at {self.model_path}"
-            self._loading = False
-            logger.warning(self._load_error)
-            return
+        if not is_model_present(self.model_path):
+            if self.settings.auto_download_model and self.settings.cv_model_download_url.strip():
+                try:
+                    ensure_model_present(
+                        model_dir=self.model_path,
+                        download_url=self.settings.cv_model_download_url,
+                    )
+                except Exception as exc:
+                    self._load_error = str(exc)
+                    self._loading = False
+                    logger.warning("Auto-download of CV SavedModel failed: %s", exc)
+                    return
+            else:
+                self._load_error = (
+                    f"SavedModel directory not found at {self.model_path}. "
+                    "Run `python download_model.py` inside backend/ to download it."
+                )
+                self._loading = False
+                logger.warning(self._load_error)
+                return
 
         try:
             import tensorflow as tf  # type: ignore

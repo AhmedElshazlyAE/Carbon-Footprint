@@ -48,6 +48,7 @@ Desktop.ini
 *.keras
 variables.data-*
 carbonmind_fusion_team_savedmodel/
+carbonmind_fusion_team_savedmodel.zip
 *_savedmodel/
 Computer Vision Data/
 Computer Vision Data_v2_cleaned/

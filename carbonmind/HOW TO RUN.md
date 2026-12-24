@@ -1,10 +1,16 @@
 ONE-CLICK SCRIPTS (Windows), in this folder:
   SETUP_CARBONMIND.bat  - builds backend\.venv for THIS computer + installs packages + creates backend\.env
+                          + downloads the CV SavedModel from GitHub Releases automatically
                           (run once on every new laptop; a .venv copied from another PC never works)
   START_CARBONMIND.bat  - starts backend + frontend, opens http://localhost:5173
-                          (runs SETUP automatically if the environment is missing or broken)
+                          (runs SETUP & downloads the CV model automatically if missing)
   STOP_CARBONMIND.bat   - stops both
   None of them start Ollama / llm-gateway: start those on your PC yourself.
+
+CV MODEL DOWNLOAD (automatic on first run, or manual):
+  python backend/download_model.py
+  (Downloads carbonmind_fusion_team_savedmodel.zip from GitHub Releases into carbonmind_fusion_team_savedmodel/.
+   Also runs automatically when starting uvicorn if AUTO_DOWNLOAD_MODEL=true in backend/.env.)
 
 MANUAL START:
 

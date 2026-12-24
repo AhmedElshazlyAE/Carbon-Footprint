@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Perception / CV Model (Block 2)
     detector_backend: Literal["tf_fusion", "mock"] = "tf_fusion"
     cv_model_path: str = "../carbonmind_fusion_team_savedmodel"
+    cv_model_download_url: str = (
+        "https://github.com/AhmedElshazlyAE/Carbon-Footprint/releases/download/"
+        "v1.0-model/carbonmind_fusion_team_savedmodel.zip"
+    )
+    auto_download_model: bool = True
     class_map_path: str = "data/class_map.json"
     box_format: Literal["yxyx", "xyxy", "xywh"] = "yxyx"
     box_coord_scale: Literal["auto", "normalized", "model_px"] = "normalized"
