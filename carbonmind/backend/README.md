@@ -21,7 +21,7 @@
    ```powershell
    pip install -r requirements.txt
    ```
-   > **TensorFlow Note:** If serving `carbonmind_fusion_team_savedmodel` locally, ensure TensorFlow matches your NumPy version (e.g., `tensorflow>=2.18` with NumPy 2.x, or `numpy<2` with TensorFlow 2.13–2.17). To test the entire API without TensorFlow loaded, set `DETECTOR_BACKEND=mock` in `.env`.
+   > **TensorFlow Note:** If serving `carbonmind_fusion_team_savedmodel` locally, use **TensorFlow 2.17** (`pip install "tensorflow==2.17.*"`, which needs `numpy<2` and Python 3.9–3.12). The model was saved with TF 2.17.0; on newer TensorFlow (2.22 tested) one photo takes ~16 minutes on the CPU instead of 2–9 seconds. `SETUP_CARBONMIND.bat` installs 2.17 when you answer Y to "Real CV model?". To test the entire API without TensorFlow loaded, set `DETECTOR_BACKEND=mock` in `.env`.
 4. Start the server:
    ```powershell
    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000

@@ -30,7 +30,10 @@ def main() -> int:
         else:
             tried = s.ollama_base_url + (f" then {remote}" if remote else "")
             print(f"    LLM URL  : tried {tried} ({key})")
-    print("    Detector :", s.detector_backend)
+    if s.detector_backend == "mock":
+        print("    Detector : mock (same sample boxes for every photo; run SETUP and answer Y for the real model)")
+    else:
+        print("    Detector : tf_fusion (real CV model; loads in the background after start)")
 
     if live:
         return 0

@@ -53,10 +53,9 @@ echo  Created backend\.env from .env.example (edit it to point at your home PC's
 echo.
 
 :check_model
-if exist "%ROOT%\carbonmind_fusion_team_savedmodel\saved_model.pb" goto :start_servers
-echo  CV model not found locally. Downloading from GitHub Releases...
-"%VENV_PY%" "%BACKEND%\download_model.py"
-echo.
+rem Follows DETECTOR_BACKEND in backend\.env (chosen in SETUP): with the real model,
+rem makes sure TensorFlow and the model files are there. Quick when nothing is missing.
+"%VENV_PY%" "%BACKEND%\setup_wizard.py" cv --auto
 
 :start_servers
 rem cmd /k keeps each window open if the server crashes, so the error stays visible

@@ -12,9 +12,11 @@ google-genai>=1.0.0
 # HTTP client for the local Ollama provider (LLM_PROVIDER=ollama)
 httpx>=0.27.0,<1.0.0
 
-# Optional: TensorFlow SavedModel runtime for carbonmind_fusion_team_savedmodel
-# Install tensorflow (or tensorflow-cpu on CPU-only machines):
-#   pip install tensorflow
+# Optional: TensorFlow SavedModel runtime for carbonmind_fusion_team_savedmodel (DETECTOR_BACKEND=tf_fusion).
+# Not installed by default (~400-500 MB). SETUP_CARBONMIND.bat installs it when you answer Y to
+# "Real CV model?" (see setup_wizard.py). By hand:
+#   pip install "tensorflow==2.17.*"
+# Must be 2.17 (the model was saved with 2.17.0): TensorFlow 2.22 runs it ~500x slower on the CPU.
 # Optional: Supabase D6 persistence (free tier when you create a project URL later):
 #   pip install supabase
 

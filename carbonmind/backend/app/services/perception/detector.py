@@ -243,7 +243,7 @@ class TFFusionDetector(BaseDetector):
             if not hasattr(tf, "saved_model"):
                 raise RuntimeError(
                     "TensorFlow imported without `saved_model` (often caused by NumPy 2.x with TF 2.13). "
-                    "Use a Python virtualenv with `numpy<2` and `tensorflow>=2.13` (or `tensorflow>=2.18`)."
+                    "Use a Python virtualenv with `numpy<2` and `tensorflow>=2.13` (the model was saved with TF 2.17: `pip install \"tensorflow==2.17.*\"`)."
                 )
 
             loaded = tf.saved_model.load(str(self.model_path))

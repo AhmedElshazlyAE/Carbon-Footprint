@@ -68,6 +68,8 @@ DETECTOR_BACKEND=mock
 > is not in the repo. Without it, use `mock`: equipment boxes and counts are sample data,
 > while the lighting check, chat and carbon math still run for real.
 > With the model folder and TensorFlow installed, use `tf_fusion`.
+> `SETUP_CARBONMIND.bat` asks "Real CV model? (Y/N)" and does this for you: Y installs TensorFlow
+> into `backend\.venv` and downloads the model; N uses `mock`.
 
 ---
 
